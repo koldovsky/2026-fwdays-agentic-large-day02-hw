@@ -1,0 +1,28 @@
+---
+description: "Collaboration module changes (room sync, portal events, remote state handling)"
+globs: "excalidraw-app/collab/**/*.{ts,tsx}"
+alwaysApply: false
+---
+
+# Collaboration Module Safety
+
+## Context
+
+`excalidraw-app/collab` coordinates realtime room state, remote updates, and encrypted payload flow.
+Regressions here can cause data loss, desync, duplicate writes, or invalid room behavior.
+
+## Rule
+
+- Keep collab state transitions explicit and deterministic; avoid hidden side effects across socket/event handlers.
+- Preserve encryption/decryption boundaries and never bypass existing secure data pathways.
+- Validate all remotely sourced payloads (message data, room metadata, file payload references) before state mutation.
+- Keep save/load flow idempotent and resilient to reconnect/replay conditions.
+- NEVER introduce logging of room keys, tokens, decrypted payloads, or sensitive collab metadata.
+- DO NOT add direct cross-module writes that bypass collab/file-manager abstractions.
+- AVOID unbounded retries, listeners, or timers that can leak memory or duplicate sync traffic.
+
+## How to verify
+
+1. Run collab-related tests and ensure reconnect, incremental updates, and initial room sync continue to work.
+2. Typecheck and verify collab module changes preserve existing contracts with data/firebase and portal layers.
+3. Manually review diffs for secret/key exposure, duplicate side effects, and non-idempotent update paths.

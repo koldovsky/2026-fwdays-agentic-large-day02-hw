@@ -1,0 +1,28 @@
+---
+description: "Testing conventions for Vitest tests in the Excalidraw monorepo"
+globs: "packages/**/*.test.ts,packages/**/*.test.tsx"
+alwaysApply: false
+---
+
+# Testing Conventions
+
+## Context
+
+Tests run with Vitest in a jsdom environment. Globals (`describe`, `it`, `expect`, `vi`) are enabled — no imports needed for them. Consistent structure and placement keep the suite readable and fast.
+
+## Rule
+
+- Place tests in a `tests/` directory beside `src/`, or colocate as `ComponentName.test.tsx` per `conventions.mdc`
+- Use `describe` for grouping related cases; use `it` (not `test`) for individual assertions
+- One logical assertion per `it` block — split multi-concern cases
+- Use `import type` for type-only imports in test files
+- Mock only external I/O and time (`vi.mock`, `vi.useFakeTimers`) — do NOT mock internal pure functions
+- NEVER use `any` in test assertions — cast to the correct type
+- AVOID `expect(x).toBeTruthy()` / `toBeFalsy()` — prefer explicit matchers (`toEqual`, `toBe`, `toBeNull`, etc.)
+- DO NOT import `describe`/`it`/`expect`/`vi` — they are global (vitest globals: true)
+
+## How to verify
+
+1. Run `yarn vitest` (or `npx vitest`) from the repo root — all tests should pass
+2. Check that new test files match the glob `packages/**/*.test.ts` or `packages/**/*.test.tsx`
+3. Confirm no `import { describe, it, expect } from "vitest"` lines exist in test files (globals are auto-injected)
