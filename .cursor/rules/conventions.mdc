@@ -1,0 +1,71 @@
+---
+description: "Code conventions for Excalidraw components and utilities"
+globs: packages/**/*.ts,packages/**/*.tsx
+alwaysApply: false
+---
+
+# Code Conventions
+
+## Components
+
+- Functional components + hooks ONLY (no class components)
+- Props interface: `{ComponentName}Props`
+- Named exports only (no default exports)
+- Colocated tests: `ComponentName.test.tsx`
+
+## TypeScript
+
+- Strict mode - no `any`, no `@ts-ignore`
+- Enable strict compilation: `compilerOptions.strict` in applicable `tsconfig.json` files
+- Prefer `type` over `interface` for simple types
+- Import types: `import type { X } from "..."`
+
+## Files
+
+- kebab-case for files: `element-utils.ts`
+- PascalCase for components: `LayerUI.tsx`
+
+## Memory Bank
+
+- Use `./.cursor/skills/memory-bank-update/SKILL.md` for any Memory Bank update task.
+- Keep `docs/memory-bank` updated in the same task after significant project changes.
+- Update files explicitly by change type:
+  - Feature or milestone -> `progress.md`, `activeContext.md`
+  - Architecture or design decision -> `systemPatterns.md`, `decisionLog.md`
+  - Dependency or tooling change -> `techContext.md`
+  - Scope or product change -> `projectbrief.md`, `productContext.md`
+
+## How to verify
+
+### Components
+
+- Search for `class extends React.Component` -> should find zero
+- Verify props are typed as `{ComponentName}Props`
+- Check there are no `export default` usages
+- Verify colocated tests are named `ComponentName.test.tsx`
+
+### TypeScript
+
+- Search for `any` and `@ts-ignore` -> should find zero
+- Confirm applicable `tsconfig.json` files have `compilerOptions.strict` enabled
+- Ensure `type` is used for simple structures instead of `interface`
+- Check `import type` is used for type-only imports
+
+### Files
+
+- Verify non-component filenames use kebab-case: names should match the `element-utils.ts` pattern (hyphens, not underscores or camelCase)
+- Ensure React component files use PascalCase (e.g. `LayerUI.tsx`)
+
+### Memory Bank
+
+- For Memory Bank work, follow `./.cursor/skills/memory-bank-update/SKILL.md`
+- After significant changes, verify updates exist in `docs/memory-bank`
+- Ensure correct file is updated based on change type:
+  - Feature or milestone → `progress.md`, `activeContext.md`
+  - Architecture or design decision → `systemPatterns.md`, `decisionLog.md`
+  - Dependency or tooling change → `techContext.md`
+  - Scope or product change → `projectbrief.md`, `productContext.md`
+- Confirm updates are done in the same task (not deferred)
+
+
+

@@ -1,0 +1,63 @@
+---
+description: "Security: secrets, untrusted content (SVG/XSS, imports), collaboration encryption, and Firebase rules"
+alwaysApply: true
+---
+
+# Security Management
+
+## Context
+
+Secrets exposure leads to critical system compromise. Excalidraw also handles untrusted files, SVG/XML, collaboration encryption, and Firebase-backed storage—each needs explicit review.
+
+## Rule
+
+### Secrets and configuration
+
+- Never hardcode secrets (API keys, tokens, passwords, private keys, connection strings)
+- Use environment variables (`process.env` / `import.meta.env` where the build expects them) or a secret manager; do not commit real secrets
+- Do not log sensitive data; mask secrets and other sensitive values in logs and error reporting
+
+### Excalidraw-specific risks
+
+- **SVG / XML / XSS:** SVG exports, embedded metadata, and clipboard/HTML paths can carry script-like content; avoid piping untrusted strings into the DOM without review. Treat `dangerouslySetInnerHTML`, `innerHTML`, and similar sinks as high-risk.
+- **`.excalidraw` / scene import:** Untrusted JSON must be validated and restored through the normal pipeline (e.g. `isValidExcalidrawData`, `restoreElements`, `restoreAppState` via `loadSceneOrLibraryFromBlob` and related helpers)—not executed as code or trusted blindly.
+- **Collaboration:** Encrypted collaboration uses the room key with `encryptData` / `decryptData` (see `excalidraw-app/collab`); wire formats should remain encrypted in transit/storage where designed. Do not log room keys, persist them in plaintext outside intended flows, or stash key material in analytics.
+- **Firebase:** `firebase-project/storage.rules` and `firebase-project/firestore.rules` must follow **default deny**: only explicitly matched paths are allowed; everything else is rejected. **Target policy (production):** for **`rooms`** and **`shareLinks`** paths, **read** must not be world-open unless the product explicitly uses unguessable paths + other controls—prefer **authenticated** access where **only room members** or holders of a **valid share token** (as modeled in rules) may read; **write** must be **denied** except for the **room owner** or identities with an explicit **write/membership** claim; **list** must stay **off** for broad buckets (allow only under **user-scoped** or tightly prefixed paths). Any **public** object paths need an **explicit `allow`** with documented rationale; do not rely on `if true` for `read`/`write` on shared assets without review.
+
+## How to verify
+
+### Secrets and logs
+
+- Scan for hardcoded credentials and secret-like literals
+- Ensure configuration uses `process.env` / `import.meta.env` (or a secret manager), not embedded secrets
+- Check logs and telemetry for sensitive data leakage; confirm masking/redaction for secrets and tokens (keep existing discipline: do not log secrets; mask sensitive values in logs)
+
+### SVG / XML / script and DOM sinks
+
+- Search for `dangerouslySetInnerHTML`, `innerHTML`, and similar APIs; confirm only trusted or sanitized content is assigned
+- Review SVG/XML-heavy flows (export, library thumbnails, metadata) for unintended script or markup injection
+
+### `.excalidraw` import and parsing
+
+- Confirm imports use validated restore paths (e.g. blob load + `isValidExcalidrawData` / restore), not unchecked `JSON.parse` of arbitrary files
+- When changing restore or file loaders, confirm new fields cannot override safety checks or execute untrusted data
+
+### Collaboration encryption and keys
+
+- Confirm collaboration payloads use the encryption helpers with the room key where applicable; verify encrypted messages over the socket and encrypted blobs in storage match existing patterns
+- Ensure room key / encryption material is not written to logs, crash reports, or persistent storage in plaintext beyond defined UX (e.g. hash fragment for sharing)
+
+### Firebase rules and project storage
+
+Use this **pass/fail** checklist on `firebase-project/storage.rules` and `firebase-project/firestore.rules` (mark each row **PASS** or **FAIL**; any **FAIL** blocks merge until fixed or explicitly risk-accepted):
+
+| Check | PASS criteria | FAIL (examples) |
+|--------|----------------|-----------------|
+| **Default deny** | Unmatched paths are not covered by permissive rules; no silent “open” catch-all for project storage. | Open `match` with `if true` for all reads/writes without auth or token checks. |
+| **Storage: `rooms` / `shareLinks` read** | `read`/`get` allows only clients that meet policy: **authenticated** and (**room member** OR **valid share-token / share-link** predicate encoded in rules), unless the team documents a different threat model. | `allow get, read: if true` (or equivalent) on `rooms/{room}` or `shareLinks/{shareLink}` without `request.auth` / custom claims / path secrets as required by product. |
+| **Storage: `rooms` / `shareLinks` write** | `write` allowed only for **room owner** or identities with an explicit **write** / **membership** flag in rules (custom claims or metadata). | `allow write: if true` for anonymous or arbitrary users. |
+| **Storage / Firestore: list** | **LIST** is **disallowed** for broad collections; listing only under **user-scoped** or narrowly prefixed paths if needed. | `allow list: if true` on wide paths; listing entire `rooms` or `shareLinks` trees to unauthenticated users. |
+| **Public files** | Any intentionally public path has an **explicit** `allow` and comment; all other paths default **deny**. | Public read by accident via blanket `if true`. |
+| **Firestore `get` / `write`** | Document reads/writes require **auth** (or documented server-only access pattern), not `if true` for all documents. | `allow get, write: if true` on `/{document=**}`. |
+
+**Current snapshot (verify against repo):** if `storage.rules` still contains `allow get, write: if true` under `rooms` / `shareLinks`, mark **FAIL** on read/write rows until tightened. If `firestore.rules` allows `get, write: if true` for all documents, mark **FAIL** on the Firestore row until scoped.
