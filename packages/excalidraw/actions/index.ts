@@ -1,4 +1,5 @@
 export { actionDeleteSelected } from "./actionDeleteSelected";
+export { actionShastya } from "./actionShastya";
 export {
   actionBringForward,
   actionBringToFront,
