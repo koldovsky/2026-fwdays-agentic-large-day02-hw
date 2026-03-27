@@ -153,3 +153,12 @@ it("loads CJK font", async () => { ... }, 30_000);
 | Statements | 60%       |
 
 Run coverage: `yarn test:coverage`
+
+## How to Verify
+
+```bash
+yarn test                 # run all tests
+yarn test:coverage        # check coverage thresholds are met
+yarn test:update          # update snapshots after intentional changes
+yarn test:all             # full check: typecheck + lint + tests
+```

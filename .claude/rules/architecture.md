@@ -22,3 +22,11 @@ alwaysApply: false
 
 - No new npm packages without explicit approval
 - Check packages/utils/ before adding external helpers
+
+## How to Verify
+
+```bash
+yarn test:typecheck       # no TS errors
+yarn test:code            # no ESLint violations
+yarn build:packages       # successful build without new deps
+```

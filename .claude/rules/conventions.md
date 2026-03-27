@@ -23,3 +23,11 @@ alwaysApply: false
 
 - kebab-case for files: `element-utils.ts`
 - PascalCase for components: `LayerUI.tsx`
+
+## How to Verify
+
+```bash
+yarn test:code            # ESLint — catches naming, import order, type-import issues
+yarn test:typecheck       # tsc strict — catches `any`, missing types
+yarn fix                  # auto-fix formatting before commit
+```
