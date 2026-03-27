@@ -98,6 +98,15 @@ import { bindOrUnbindBindingElement, updateBoundElements } from "@excalidraw/ele
 updateBoundElements(container, elementsMap);
 ```
 
+## How to Verify
+
+```bash
+yarn test:typecheck       # Readonly violations and wrong mutation patterns caught by tsc
+yarn test                 # element mutation tests in packages/excalidraw/tests/
+```
+
+If you mutated an element directly (not via `mutateElement`), tsc will error on `Readonly` property assignment.
+
 ## Available Helpers (`packages/element/src/`)
 
 | Module | Purpose |

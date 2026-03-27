@@ -18,3 +18,12 @@ Changes to protected files require:
 1. Full understanding of dependencies
 2. Running complete test suite
 3. Manual QA verification
+
+## How to Verify
+
+```bash
+yarn test:all             # full suite must pass before and after
+yarn test:typecheck       # no regressions in dependent types
+```
+
+If any of these fail after touching a protected file — revert immediately.
