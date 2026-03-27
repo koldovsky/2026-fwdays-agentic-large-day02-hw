@@ -1,0 +1,36 @@
+---
+description: "Guidelines for defining precise globs in Cursor rules"
+globs: ".cursor/rules/**/*.mdc"
+alwaysApply: false
+---
+
+# Rule Globs Guidelines
+
+Use narrow, intentional glob scopes when creating or updating rules.
+
+## Requirements
+- Prefer module-level scope over repository-wide scope
+- Use specific extensions where possible (for example `**/*.{ts,tsx}`)
+- Avoid overly broad globs unless rule is truly cross-cutting
+- Keep one concern per rule file; split if glob patterns diverge
+
+## Recommended patterns
+- Components only: `packages/excalidraw/components/**/*.tsx`
+- Data layer only: `packages/excalidraw/data/**/*.ts`
+- Shared utils only: `packages/utils/**/*.ts`
+
+## Anti-patterns
+- `**/*` for a module-specific convention
+- Mixed concerns under one broad glob
+- `alwaysApply: true` for rules that are only file-specific
+
+## How to verify
+1. Open a representative matching file and confirm the intended rule is suggested/applied.
+2. Ensure the glob is not overly broad by spot-checking it doesn’t match unrelated areas.
+3. If the rule is universal, use `alwaysApply: true` and remove `globs`; otherwise keep `alwaysApply: false`.
+
+## A/B Test: rule-globs-guidelines.mdc
+- **Prompt**: "Create a new rule for component conventions"
+- **Result A (rule ON)**: narrow glob (`packages/excalidraw/components/**/*.tsx`) with clear scope
+- **Result B (rule OFF)**: broad glob (`packages/**/*`) causing unnecessary rule activation
+- **Conclusion**: Rule improves precision and reduces noisy, cross-module rule matching.

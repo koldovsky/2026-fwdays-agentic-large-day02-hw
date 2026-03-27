@@ -1,0 +1,38 @@
+---
+description: "Security constraints for collaboration, data, and persistence modules"
+globs: "{excalidraw-app/collab/**,excalidraw-app/data/**,packages/excalidraw/data/**,packages/excalidraw/firebase/**,packages/excalidraw/collab/**,packages/excalidraw/components/LiveCollaborationTrigger.tsx}"
+alwaysApply: false
+---
+
+# Security Module-Specific Rules
+
+## Sensitive surfaces
+- Collaboration transport and room/session flows
+- Scene persistence and restore/import/export paths
+- Encryption/decryption, keys, IVs, and serialization
+- Any code handling user-controlled input from network/storage
+
+## Rules
+- Never log secrets, room keys, access tokens, raw ciphertext, or decrypted payloads
+- Preserve end-to-end encryption invariants; do not move keys to server-side paths
+- Validate and sanitize untrusted payloads before parsing/merging into scene state
+- Keep backward compatibility checks for persisted data and migration paths
+- Prefer explicit error handling with safe fallbacks (no silent catch for security paths)
+
+## Verification
+- For security-related changes, run at least: `yarn test` and `yarn build`
+- Document security impact in PR/summary (what changed, why safe, rollback plan)
+
+## How to verify
+1. Ensure no secrets are logged (search added logs around collab/data paths).
+2. Validate that encrypted payloads remain encrypted end-to-end (keys stay client-side).
+3. Confirm untrusted inputs are validated before parsing/merging.
+4. Run:
+   - `yarn test`
+   - `yarn build`
+
+## A/B Test: security-module-specific.mdc
+- **Prompt**: "Update collaboration payload handling"
+- **Result A (rule ON)**: no secret logging, validation added, E2E assumptions preserved
+- **Result B (rule OFF)**: potential plaintext debug logs and weaker input validation
+- **Conclusion**: Rule significantly lowers security regression risk in collab/data modules.
