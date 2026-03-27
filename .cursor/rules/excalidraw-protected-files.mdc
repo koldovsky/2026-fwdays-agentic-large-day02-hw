@@ -1,0 +1,34 @@
+---
+description: "Protected files that should not be modified"
+globs: "packages/excalidraw/**"
+alwaysApply: true
+---
+
+# Protected Files
+
+NEVER modify these files without explicit approval:
+
+- `packages/excalidraw/scene/renderer.ts` — render pipeline
+- `packages/excalidraw/data/restore.ts` — file format compat
+- `packages/excalidraw/actions/manager.ts` — action system
+- `packages/excalidraw/types.ts` — core types
+
+Changes to protected files require:
+1. Full understanding of dependencies
+2. Running complete test suite
+3. Manual QA verification
+
+## How to verify
+1. Run the complete suite:
+   - `yarn test:all`
+2. Ensure production build still passes:
+   - `yarn build`
+3. Perform manual QA in dev server:
+   - `yarn start`
+4. Call out the change explicitly in the PR/summary and list affected modules.
+
+## A/B Test: protected-files.mdc
+- **Prompt**: "Refactor rendering flow and state manager internals"
+- **Result A (rule ON)**: agent flags protected files early and asks for explicit approval
+- **Result B (rule OFF)**: higher chance to proceed with risky edits before warning appears
+- **Conclusion**: Always-on protected rule reduces accidental high-risk modifications.

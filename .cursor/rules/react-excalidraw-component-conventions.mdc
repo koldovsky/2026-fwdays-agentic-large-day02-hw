@@ -1,0 +1,26 @@
+---
+description: "React component conventions for Excalidraw"
+globs: "packages/excalidraw/components/**/*.tsx"
+alwaysApply: false
+---
+
+# Component Conventions
+
+- Use functional components with hooks
+- Props interface: `ComponentNameProps`
+- Export: named, not default
+- Tests: colocated `ComponentName.test.tsx`
+
+## How to verify
+1. Confirm no default export and no class component was introduced.
+2. Ensure props type follows `ComponentNameProps`.
+3. If behavior changed, run:
+   - `yarn test`
+4. Ensure the file compiles:
+   - `yarn build`
+
+## A/B Test: react-component-conventions.mdc
+- **Prompt**: "Create toolbar component for Excalidraw"
+- **Result A (rule ON)**: functional component, named export, colocated test suggestion
+- **Result B (rule OFF)**: default export and less consistent props typing
+- **Conclusion**: Rule enforces consistent React component patterns across UI modules.
