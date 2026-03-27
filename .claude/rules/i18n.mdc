@@ -1,0 +1,66 @@
+---
+description: "Internationalization conventions for adding and using translations"
+globs: packages/excalidraw/**
+alwaysApply: false
+---
+
+# Internationalization (i18n)
+
+## Using Translations in Components
+
+Always use the `useI18n()` hook — never access locale data directly:
+
+```tsx
+import { useI18n } from "../../i18n";
+
+const MyComponent = () => {
+  const { t, langCode } = useI18n();
+  return <div>{t("labels.paste")}</div>;
+};
+```
+
+Outside React components (e.g. in action `label` field), pass the key string directly — the action system resolves it lazily.
+
+## Translation Keys
+
+Keys are dot-separated paths into `locales/en.json`:
+
+```ts
+t("labels.paste")                        // simple
+t("labels.pasteCharts", { count: 5 })   // with variable
+t("helpDialog.shortcuts.title")          // nested
+```
+
+Variable replacement uses `{{variableName}}` syntax in the locale string.
+
+## Adding New Strings
+
+1. Add the key-value pair to `packages/excalidraw/locales/en.json` in the appropriate nested section.
+2. Use the dot-path key in code via `t("section.key")`.
+3. Never hardcode user-visible strings — always go through `t()`.
+4. Do not edit other locale files — Crowdin distributes from `en.json` automatically.
+
+## Rich Text / Inline Elements
+
+For strings with embedded React elements use the `Trans` component (`components/Trans.tsx`):
+
+```tsx
+<Trans
+  i18nKey="errors.message"
+  link={(el) => <a href="...">{el}</a>}
+/>
+```
+
+Locale string format: `"Click <link>here</link> to continue"`.
+
+## RTL Support
+
+RTL is handled automatically via the `language.rtl` flag — do not set `dir` or `text-align` manually in CSS for localized strings.
+
+## Locale Files
+
+| Path | Purpose |
+|---|---|
+| `packages/excalidraw/locales/en.json` | Source of truth (edit this only) |
+| `packages/excalidraw/locales/*.json` | Auto-managed by Crowdin |
+| `packages/excalidraw/locales/percentages.json` | Completion %; threshold is 85% |

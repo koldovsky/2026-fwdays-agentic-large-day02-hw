@@ -27,6 +27,20 @@
 - No barrel imports inside `packages/excalidraw` (no `index.tsx`)
 - `jotai` → import only from `editor-jotai` or `app-jotai`
 
+## Element Patterns
+
+- Create via factory: `newElement()`, `newTextElement()`, `newArrowElement()` etc.
+- Mutate via: `scene.mutateElement(el, elementsMap, updates)` — never assign directly
+- Immutable copy: `newElementWith(el, updates)`
+- Type narrowing: always use type guards (`isTextElement`, `isArrowElement`, etc.)
+
+## i18n
+
+- Hook: `const { t } = useI18n()` in components
+- Keys: dot-path into `locales/en.json` — `t("labels.paste")`
+- New strings: add to `en.json` only; Crowdin handles the rest
+- Rich text: use `<Trans>` component
+
 ## Protected Files — never modify without explicit approval
 
 - `packages/excalidraw/scene/renderer.ts`

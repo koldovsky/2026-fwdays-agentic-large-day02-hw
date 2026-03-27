@@ -44,6 +44,14 @@ yarn build:app            # Build the app
 
 @.agents/rules/testing.md
 
+## Elements
+
+@.agents/rules/elements.md
+
+## Internationalization
+
+@.agents/rules/i18n.md
+
 ## Protected Files
 
 @.agents/rules/do-not-touch.md
