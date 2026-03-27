@@ -1,0 +1,62 @@
+---
+description: "Test conventions for writing and placing tests across packages"
+globs: "packages/**/*.test.{ts,tsx},packages/**/*.spec.{ts,tsx}"
+alwaysApply: false
+---
+
+# Testing Conventions
+
+## Framework & Runner
+
+- Test runner: **Vitest** — import `vi`, `describe`, `it`, `expect` from `vitest`
+- React components: `@testing-library/react` via `render`, `fireEvent`, `waitFor`, `act` from `packages/excalidraw/tests/test-utils.ts` (NOT directly from `@testing-library/react`)
+- Use `unmountComponent` (re-exported as `cleanup`) between tests involving the `<Excalidraw>` component
+
+## File Location & Naming
+
+- Pure logic (math, utils, common): `packages/<pkg>/tests/<module>.test.ts`
+- React/UI tests: `packages/<pkg>/tests/<feature>.test.tsx`
+- Colocated unit tests allowed in `src/`: `packages/<pkg>/src/<module>.test.ts`
+- Snapshots live next to the test file (Vitest default)
+
+## Test Structure
+
+- Group with `describe("FeatureName", ...)` → `it("should <verb> <expectation>", ...)`
+- Use `beforeEach` for shared setup (render, `localStorage.clear()`, mock reset, `reseed()`)
+- Extract shared element creation into named helper functions (e.g. `createAndSelectTwoRectangles`)
+- NEVER share mutable state across `it` blocks without resetting in `beforeEach`
+
+## UI / Integration Tests
+
+- Render the full `<Excalidraw>` component; do NOT render sub-components in isolation for integration tests
+- Use `UI`, `Pointer`, `Keyboard` from `@excalidraw/excalidraw/tests/helpers/ui`
+- Use `API` from `@excalidraw/excalidraw/tests/helpers/api` to create/query elements programmatically
+- Use `window.h` to access live scene state (`window.h.elements`, `window.h.scene`, etc.)
+- Wrap state-mutating calls in `act()`; wrap async renders in `await render(...)`
+
+## Mocking
+
+- Use `vi.spyOn` and `vi.fn()` — NEVER `jest.spyOn` or `jest.fn()`
+- Mock module-level dependencies via `vi.mock(...)` in `setupTests.ts` for global mocks
+- Restore mocks with `mockClear()` / `mockRestore()` in `beforeEach`
+- Import `{ vi }` from `vitest` explicitly in each file that uses it
+
+## Fixtures & Helpers
+
+- Reusable fixtures: `packages/excalidraw/tests/fixtures/` (e.g. `diagramFactory`, `elementFixture`)
+- Shared test utilities: `packages/excalidraw/tests/test-utils.ts`
+- DO NOT duplicate fixture data inline — import from fixtures
+
+## Assertions
+
+- Prefer specific matchers: `toBe`, `toEqual`, `toMatchSnapshot`, `toMatchObject`
+- Use `toMatchSnapshot()` for stable render output (color palettes, SVG exports)
+- AVOID `any` in test code — type-assert with `as SomeType` when necessary
+- Import `"@excalidraw/utils/test-utils"` for custom matchers where needed
+
+## How to verify
+
+1. Run `yarn test:app` from the project root — all tests must pass
+2. No `any` types without explicit justification
+3. Each `it` block is independent (passes in isolation when run with `--reporter=verbose`)
+4. `vi.mock` calls are at module top level, not inside `describe`/`it`

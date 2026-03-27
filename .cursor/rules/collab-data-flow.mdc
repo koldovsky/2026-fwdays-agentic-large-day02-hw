@@ -1,0 +1,70 @@
+---
+description: "Collaboration and data-sync rules for the Excalidraw collab layer"
+globs: "excalidraw-app/collab/**,excalidraw-app/data/**"
+alwaysApply: false
+---
+
+# Collaboration & Data Flow Rules
+
+## Broadcast pipeline (Portal → Socket.IO)
+
+- ALL outgoing scene data MUST pass through `_broadcastSocketData()` in `Portal.tsx`
+  - It calls `encryptData(this.roomKey!, encoded)` before emitting — never emit plaintext over the socket
+- Serialize data with `JSON.stringify` → `TextEncoder.encode` → `encryptData` — keep this exact order
+- Use `WS_EVENTS.SERVER` for reliable messages, `WS_EVENTS.SERVER_VOLATILE` for fire-and-forget (cursor, idle status)
+- Check `Portal.isOpen()` before any emit; `socketInitialized` must be `true` — premature broadcasts before room init cause desync
+
+## Receive pipeline (Socket.IO → scene)
+
+- Incoming `client-broadcast` payload: `(encryptedData: ArrayBuffer, iv: Uint8Array)` → always decrypt via `Collab.decryptPayload()` first
+- `decryptPayload` returns `WS_SUBTYPES.INVALID_RESPONSE` on failure — always handle this case and return early
+- Remote elements MUST be processed: `restoreElements()` → `reconcileElements()` → `bumpElementVersions()` — never apply raw remote arrays directly to the scene
+- This full chain lives in `Collab._reconcileElements()`; call it, do not inline the steps
+- After reconciliation call `handleRemoteSceneUpdate()` — it applies the result with `CaptureUpdateAction.NEVER` and triggers image file loading
+
+## CaptureUpdateAction discipline
+
+- `CaptureUpdateAction.NEVER` — mandatory for **all** `updateScene()` calls that originate from remote data (reconciliation, Firebase load, file status sync, collab stop)
+- `CaptureUpdateAction.IMMEDIATELY` — user-initiated changes only (local edits, action results)
+- Violation pushes remote changes onto the local undo stack, corrupting undo/redo history
+
+## Syncable elements
+
+- Only elements passing `isSyncableElement()` may be sent to Firebase or broadcast via Socket.IO
+- `isSyncableElement` excludes invisibly-small elements and deleted elements older than `DELETED_ELEMENT_TIMEOUT`
+- Always use `getSyncableElements()` from `excalidraw-app/data/index.ts` before calling `saveCollabRoomToFirebase()` or `broadcastScene()`
+- Deleted elements within the timeout window ARE syncable — this is intentional for tombstone propagation
+
+## Room key & link
+
+- The room key lives only in the URL fragment (`#roomId,roomKey`) — never in query params, request bodies, localStorage, or logs
+- `generateCollaborationLinkData()` generates both; `getCollaborationLink()` encodes them into the hash
+- `getCollaborationLinkData()` validates the key length and alerts `"alerts.invalidEncryptionKey"` on failure — keep this guard
+- `Portal.roomKey` is the live key reference; it is set in `Portal.open()` and cleared in `Portal.close()`
+
+## Stopping collaboration
+
+- When stopping with `keepRemoteState = true`, `resetBrowserStateVersions()` MUST be called **before** `window.history.pushState()` (see `Collab.tsx` line ~380)
+- Reordering or removing this call causes the app to load stale localStorage data from other tabs, resulting in silent data loss
+- Image elements with `status: "saved"` must be reset to `status: "pending"` when leaving collab, so they are re-fetched from local storage
+
+## File (image) sync
+
+- Image files are uploaded/downloaded exclusively via `FileManager` — never read/write Firebase Storage URLs directly
+- `queueFileUpload` in `Portal.tsx` is throttled; do not call `fileManager.saveFiles()` directly from broadcast paths
+- `updateStaleImageStatuses()` must be called after `fileManager.getFiles()` to reconcile errored/pending statuses
+- `FILE_UPLOAD_MAX_BYTES` is the enforced size limit — reject files above this threshold before upload
+
+## Collab class constraints
+
+- `Collab` is a `PureComponent` class intentionally — do NOT convert to a functional component
+- `Portal` is a plain class (not a React component) owned by `Collab` — instantiate only inside `Collab`
+- App-level collab state (`isCollaboratingAtom`, `collabAPIAtom`, etc.) lives in `appJotaiStore` (`excalidraw-app/app-jotai.ts`) — do not use `editorJotaiStore` for collab atoms
+
+## How to verify
+
+1. Run `yarn test:app` — `excalidraw-app/tests/collab.test.tsx` must pass
+2. Run `yarn test:typecheck` — no TypeScript errors in `excalidraw-app/collab/` or `excalidraw-app/data/`
+3. Grep for `updateScene` calls in `excalidraw-app/` — every one that touches remote data must have `captureUpdate: CaptureUpdateAction.NEVER`
+4. Grep for `socket.emit` / `socket?.emit` outside `_broadcastSocketData` — there should be none carrying scene payload
+5. Verify `resetBrowserStateVersions()` appears before `window.history.pushState` in `Collab.stopCollaboration`

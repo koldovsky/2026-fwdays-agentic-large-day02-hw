@@ -1,0 +1,56 @@
+---
+description: "Security rules for Excalidraw — encryption, URL sanitization, embeds, and secrets"
+globs: "excalidraw-app/data/**,packages/excalidraw/data/**,packages/element/src/embeddable.ts,packages/common/src/url.ts"
+alwaysApply: false
+---
+
+# Security Rules
+
+## Encryption (End-to-End)
+
+- ALL collaboration data MUST be encrypted before leaving the client
+- Use ONLY `encryptData` / `decryptData` from `packages/excalidraw/data/encryption.ts` — do NOT implement custom crypto
+- Encryption algorithm is **AES-GCM** (128-bit key) via `window.crypto.subtle` — do NOT change the algorithm or key length
+- IVs MUST be generated with `createIV()` (uses `window.crypto.getRandomValues`) — NEVER reuse or hardcode an IV
+- Encryption keys MUST be generated with `generateEncryptionKey()` — NEVER derive keys from user input without KDF
+- The room key lives exclusively in the URL fragment (`#roomId=…,roomKey=…`) — it is NEVER sent to the server
+
+## URL Handling
+
+- ALL URLs stored in elements MUST pass through `normalizeLink()` from `packages/common/src/url.ts` before use
+- Iframe/embeddable `src` attributes MUST use `toValidURL()` — it returns `"about:blank"` for unparseable input
+- `@braintree/sanitize-url` backs `normalizeLink()`; do NOT bypass it or roll a custom sanitizer
+- `javascript:` and `data:` URLs are neutralized by `sanitizeUrl` — do NOT whitelist them
+
+## Embeddable / Iframe Elements
+
+- Only domains in `ALLOWED_DOMAINS` (`packages/element/src/embeddable.ts`) may be rendered as iframes — do NOT widen this set without security review
+- `srcdoc`-based embeds (Twitter, Reddit) MUST use `createSrcDoc()` — do NOT interpolate raw HTML into `srcdoc` without this wrapper
+- `sandbox` attribute is mandatory on every iframe; it is enforced via the `IframeDataWithSandbox` type — keep this constraint
+
+## Secrets & Environment Variables
+
+- Firebase config is loaded at runtime from `VITE_APP_FIREBASE_CONFIG` (env var, JSON string) — NEVER hardcode Firebase credentials in source
+- ALL secret/config values MUST come from `import.meta.env.VITE_APP_*` — NEVER commit `.env` files containing real values
+- Do NOT log, expose, or serialize room keys (`roomKey`) to any storage, network request body, or error report
+
+## innerHTML / DOM Injection
+
+- `innerHTML` assignment is allowed ONLY for trusted, internally-generated SVG content (e.g., `useLibraryItemSvg.ts`)
+- NEVER assign user-supplied strings to `innerHTML` or `outerHTML` without sanitization
+- NEVER use `dangerouslySetInnerHTML` with data that originated from external sources or user input
+- Avoid `eval()`, `Function()`, and dynamic `import()` with user-controlled paths
+
+## Firestore / Firebase Storage
+
+- Firestore security rules live in `firebase-project/firestore.rules` — changes require explicit review
+- Storage rules live in `firebase-project/storage.rules` — do NOT loosen read/write permissions without review
+- Room data in Firestore is ciphertext only; the server MUST NOT receive plaintext scene data
+
+## How to verify
+
+1. Run `yarn test:typecheck` — no TypeScript errors in `excalidraw-app/data/` or `packages/excalidraw/data/`
+2. Grep `excalidraw-app/` for `roomKey` — must not appear in any `console.log`, `localStorage.setItem`, or network request body
+3. Grep `packages/element/src/embeddable.ts` for `ALLOWED_DOMAINS` — confirm no new domains were added without a comment explaining the security review
+4. Grep for `innerHTML` assignments in `packages/` — each must reference internally-generated SVG only (no user input)
+5. Confirm `.env` files containing real secrets are listed in `.gitignore` and absent from the repository
