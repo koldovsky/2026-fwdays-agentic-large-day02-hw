@@ -7,7 +7,7 @@
 ## Tech Stack
 
 - **Мова:** TypeScript
-- **UI:** React 19, SCSS, частина UI на Radix primitives
+- **UI:** React 17–19, SCSS, частина UI на Radix primitives
 - **Збірка застосунку:** Vite (`excalidraw-app`)
 - **Тести:** Vitest, Testing Library, jsdom; canvas-mock де потрібно
 - **Пакетний менеджер:** Yarn 1.x, workspaces
@@ -66,7 +66,7 @@
 У корені проєкту є `.cursor/mcp.json` з прикладом сервера **GitHub** (`@modelcontextprotocol/server-github`).
 
 1. Створи GitHub PAT з потрібними scope (issues, pull requests — за задачею).
-2. Експортуй змінну середовища `GITHUB_PERSONAL_ACCESS_TOKEN` перед запуском Cursor або налаштуй її в оточенні IDE.
+2. Експортуй змінну середовища `GITHUB_PERSONAL_ACCESS_TOKEN` перед запуском Cursor або налаштуй її в оточенні IDE (у `.cursor/mcp.json` використовується підстановка `${env:GITHUB_PERSONAL_ACCESS_TOKEN}`).
 3. Увімкни MCP-сервер у налаштуваннях Cursor; після цього в чаті можна звертатись до GitHub API через інструменти сервера (наприклад, читання PR або issues) без копіювання вмісту вручну.
 
 **Як перевірити:** після активації PAT відкрий панель MCP у Cursor і виконай тестовий запит (наприклад, отримати метадані репозиторію або список відкритих PR) — відповідь має прийти через MCP, а не лише з веб-пошуку.

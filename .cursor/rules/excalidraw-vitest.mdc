@@ -8,7 +8,7 @@ alwaysApply: false
 
 ## Налаштування
 
-- Запуск з кореня: `yarn test:app` (Vitest). Для вузького файлу: `yarn test:app packages/excalidraw/tests/foo.test.tsx`.
+- Запуск з кореня: `yarn test:app` (Vitest). Для вузького файлу: `yarn test:app -- packages/excalidraw/tests/foo.test.tsx`.
 - У тестах використовуй хелпери з `packages/excalidraw/tests/helpers/` (`api.ts`, `ui.ts`, `mocks.ts`, `constants.ts`) замість дублювання налаштувань рендеру.
 
 ## Стиль тестів

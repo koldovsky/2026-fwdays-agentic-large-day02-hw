@@ -1,6 +1,6 @@
 # Directory Structure
 
-```
+```text
 excalidraw-app/
   app-language/
     language-detector.ts (25 lines)
