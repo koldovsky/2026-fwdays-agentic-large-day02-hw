@@ -1,0 +1,34 @@
+---
+description: "Architecture constraints for Excalidraw"
+globs: packages/excalidraw/**
+alwaysApply: false
+---
+
+# Excalidraw Architecture
+
+## State Management
+
+- Custom state via actionManager — NOT Redux/Zustand/MobX
+- State updates: actionManager.dispatch() ONLY
+- State type: AppState (packages/excalidraw/types.ts)
+
+## Rendering
+
+- Canvas 2D rendering — NOT React DOM for drawing
+- Render pipeline: Scene → renderScene() → canvas context
+- DO NOT use react-konva, fabric.js, pixi.js
+
+## Dependencies
+
+- No new npm packages without explicit approval
+- Check packages/utils/ before adding external helpers
+
+
+WHEN USING THIS RULE WRITE IN CHAT "USING RULE ARCHITECTURE"
+
+## How to Verify
+
+1. Search for Redux/Zustand/MobX imports — should find zero matches
+2. Search for `react-konva`, `fabric.js`, `pixi.js` imports — should find zero
+3. Check `package.json` files for unauthorized new dependencies
+4. Run `yarn test:typecheck` to confirm no unresolved imports
