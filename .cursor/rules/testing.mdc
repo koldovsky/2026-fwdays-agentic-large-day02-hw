@@ -1,0 +1,39 @@
+---
+description: "Testing conventions for Vitest test files"
+globs: "**/*.test.{ts,tsx}"
+alwaysApply: false
+---
+
+# Testing Conventions
+
+## Framework
+
+- Use **Vitest** (NOT Jest) — globals are enabled (`describe`, `it`, `expect` available without import)
+- Environment: jsdom (configured in `vitest.config.mts`)
+- Use `@testing-library/react` for component rendering
+
+## Test Helpers
+
+- Use helpers from `packages/excalidraw/tests/helpers/` (`api.ts`, `ui.ts`)
+- Use `packages/excalidraw/tests/test-utils.ts` for custom render
+- Use `packages/excalidraw/tests/helpers/mocks.ts` for mock setup
+
+## Structure
+
+- Co-locate tests: `ComponentName.test.tsx` next to the component
+- Integration tests go in `packages/excalidraw/tests/`
+- Use `describe` blocks to group related tests
+- Use `vi.fn()` for mocks — NEVER `jest.fn()`
+
+## Assertions
+
+- Prefer `expect(...).toBe()` for primitives, `toEqual()` for objects
+- Use snapshot tests sparingly — update with `yarn test:update`
+- Import types with `import type` syntax in test files too
+
+## How to Verify
+
+1. Run `yarn test:app --watch=false` — all tests must pass
+2. Check coverage meets thresholds: lines 60%, branches 70%, functions 63%
+3. Verify new test files use Vitest globals (no `import { describe } from 'vitest'`)
+4. Search for `jest.fn()` in new tests — should use `vi.fn()` instead

@@ -1,0 +1,39 @@
+---
+description: "Jotai state management patterns for Excalidraw editor"
+globs: "packages/excalidraw/**"
+alwaysApply: false
+---
+
+# State Management
+
+## Jotai Usage
+
+- Import atoms and hooks from `../editor-jotai` (relative path) — NEVER from `"jotai"` directly
+- The only file allowed to import from `"jotai"` is `packages/excalidraw/editor-jotai.ts`
+- Available re-exports: `atom`, `useAtom`, `useSetAtom`, `useAtomValue`, `useStore`
+- Use `EditorJotaiProvider` for the provider — not Jotai's default Provider
+
+## Store Boundaries
+
+- **editor-jotai** (`packages/excalidraw/editor-jotai.ts`) — for editor internals
+- **app-jotai** (`excalidraw-app/app-jotai.ts`) — for host application layer
+- Never cross store boundaries — editor atoms stay in editor store
+
+## Atom Patterns
+
+- Define atoms at module level (not inside components)
+- Use `atom()` for derived/computed state
+- Use `PrimitiveAtom<T>` type for writable primitive atoms
+
+## AppState
+
+- Core state type: `AppState` from `packages/excalidraw/types.ts`
+- State updates for actions: use `actionManager.dispatch()` — not direct atom writes
+- Do not duplicate state that already exists in `AppState`
+
+## How to Verify
+
+1. Search for `from "jotai"` in packages/excalidraw/ — only `editor-jotai.ts` should have it
+2. Search for `from "jotai-scope"` — only `editor-jotai.ts` should have it
+3. Verify new atoms are defined at module level, not inside component functions
+4. Run `yarn test:typecheck` — atom type mismatches will surface as TS errors
