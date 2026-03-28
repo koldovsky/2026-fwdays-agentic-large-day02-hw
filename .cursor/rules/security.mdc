@@ -1,0 +1,47 @@
+---
+description: "Base security expectations for secrets, client exposure, XSS, and dependencies"
+alwaysApply: true
+---
+
+# Security (Base)
+
+Applies across the monorepo (`packages/*`, `excalidraw-app/`, `examples/`). When in doubt, prefer not shipping secrets and not trusting user-controlled strings in the DOM.
+
+## Secrets and configuration
+
+- **Vite `import.meta.env.VITE_*` values are bundled into the client.** Never put server-only credentials (private keys, admin tokens, database URLs with passwords) in `VITE_*` or any file that ships to the browser.
+- **Local overrides stay local:** use `.env.*.local` (gitignored) for machine-specific values; do not commit real secrets. Example client config (e.g. Firebase web SDK JSON) is public by design; still avoid logging full config in production builds.
+- **Do not hardcode** API keys, tokens, or passwords in source. Use env vars or documented placeholders for examples.
+- **Repomix / packed code / AI context:** treat packed repositories like production code—no secrets in prompts or generated dumps.
+
+## Cross-site scripting (XSS) and DOM
+
+- **Avoid** `dangerouslySetInnerHTML`, raw `innerHTML`, `eval`, and `new Function` on **user-controlled** or **network-origin** strings unless there is an existing, reviewed sanitization path; prefer React rendering or trusted APIs.
+- **SVG and HTML from users or remote libraries** are high risk—validate or sanitize before assigning to the DOM; keep the attack surface minimal when extending import, library, or export flows.
+- **`target="_blank"` links:** use `rel="noopener noreferrer"` where external URLs are involved (follow existing app patterns).
+
+## Data, files, and collaboration
+
+- **Treat scene data, pasted content, and imported files as untrusted input.** Do not execute embedded scripts; preserve existing validation and restore behavior—do not bypass checks to “make something work.”
+- **Binary / image handling:** rely on established MIME checks and decoding paths; avoid introducing execution sinks when handling uploads or exports.
+
+## Dependencies and tooling
+
+- **Use the workspace lockfile** (`yarn.lock`); do not replace dependency resolution with unreviewed tarball URLs or ad-hoc installs in committed code.
+- **Prefer pinned or range-consistent versions** as the repo already does; flag unexpected major upgrades that widen supply-chain risk.
+- After adding or materially changing dependencies, run the project’s usual checks (`yarn test:typecheck`, `yarn build` as appropriate).
+
+## Protected and sensitive areas
+
+- Files listed in **do-not-touch** rules (`renderer.ts`, `restore.ts`, `manager.ts`, `types.ts`) affect compatibility and trust boundaries. Do not change them for convenience without the process described there—security regressions in those layers are especially costly.
+
+## Incident hygiene
+
+- If a secret is ever committed or leaked, **rotate it** at the provider; removing the commit is not sufficient by itself.
+
+## How to verify
+
+- **Secrets**: search the branch for patterns like `api_key`, `private_key`, `password=`, long base64 blobs, and real tokens; ensure `.env*.local` is not committed; confirm server-only values are not in `VITE_*` or client bundles.
+- **XSS / DOM**: review uses of `dangerouslySetInnerHTML`, `innerHTML`, `eval`, `new Function`, and raw SVG/HTML insertion; external `target="_blank"` links should include `rel="noopener noreferrer"` where applicable.
+- **Dependencies**: after `package.json` changes, use the workspace `yarn.lock`; run `yarn test:typecheck` and `yarn build` as appropriate.
+- **Trust boundaries**: treat import/export and paste paths as untrusted; do not merge changes that skip validation in `restore` or related flows without the **do-not-touch** process.
