@@ -1,0 +1,24 @@
+---
+description: Безпека Excalidraw — XSS, embeddables, імпорт файлів і CSP
+alwaysApply: true
+---
+
+# Security у форку Excalidraw
+
+## Контекст
+
+Excalidraw рендерить SVG, iframe-вбудовування, імпортує `.excalidraw` / бібліотеки та працює з користувацьким текстом на canvas. Помилки тут дають XSS або витік даних через зловмисні URL.
+
+## Правила
+
+- **Посилання та embeddables**: не підставляти сирі URL у `href`, `src`, `srcDoc` без існуючих хелперів (`normalizeLink`, `toValidURL`, логіка `renderEmbeddable`). Нові місця з зовнішніми посиланнями — тільки через ті самі шари валідації, що й у `App.tsx` / `staticSvgScene.ts`.
+- **Імпорт сцен**: не парсити JSON `.excalidraw` через `JSON.parse` у UI з подальшим `dangerouslySetInnerHTML` або `innerHTML` без проходження `restore` / реконсиляції з `packages/excalidraw/data`. Довіряти лише типізованим структурам після відновлення.
+- **SVG і HTML**: уникати нового `innerHTML` / сирого HTML з даних користувача; якщо клонуєш вузли SVG — не додавай атрибути з неконтрольованих рядків без екранування.
+- **CSP і заголовки**: зміни в `public/_headers` або політиці для dev-сервера узгоджувати з існуючими обмеженнями; не ослаблювати `script-src` / `frame-src` «для зручності».
+- **Секрети**: не комітити токени Firebase, ключі трекінгу чи PAT; використовувати `.env.local` (у `.gitignore`).
+
+## How to verify
+
+1. Після змін у PR: `yarn test:code` і релевантні тести (`yarn test:app` для змін у `packages/excalidraw`).
+2. Для змін навколо посилань/embed: знайти у коді виклики `normalizeLink` / `toValidURL` і переконатися, що новий код використовує той самий шлях, без прямого `element.link` у DOM.
+3. Перевірити, що в diff немає нових `dangerouslySetInnerHTML`, `eval`, або `new Function` з даними з файлу/мережі.

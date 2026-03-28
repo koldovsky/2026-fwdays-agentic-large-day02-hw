@@ -1,0 +1,24 @@
+---
+description: Чиста геометрія та математика в packages/math
+globs: packages/math/**/*.ts
+alwaysApply: false
+---
+
+# Пакет `packages/math`
+
+## Призначення
+
+- Модуль містить геометричні примітиви (точки, вектори, еліпси, криві тощо) без залежності від React чи DOM.
+- Експорт публічного API через `packages/math/src/index.ts`.
+
+## Правила змін
+
+- Нові функції мають бути **чистими** (детерміновані вхід → вихід, без побічних ефектів, без `window` / `document`).
+- Уникати імпорту з `packages/excalidraw` у `packages/math` (залежність має бути однонапрямковою: excalidraw → math).
+- Для числових порогів використовуй константи з `constants.ts` або узгоджені ε-порівняння, як у наявних тестах.
+
+## How to verify
+
+1. `yarn --cwd packages/math test` або з кореня `yarn test:app packages/math/tests/`.
+2. `yarn build:math` після змін публічних експортів.
+3. Переконатися, що в diff немає імпортів з `react`, `excalidraw`, `vite`.
