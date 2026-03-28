@@ -1,0 +1,49 @@
+---
+description: "Code conventions for Excalidraw components and utilities"
+globs: packages/**/*.ts,packages/**/*.tsx
+alwaysApply: false
+---
+
+# Code Conventions
+
+## Components
+
+- Functional components + hooks ONLY (no class components)
+- Props interface: `{ComponentName}Props`
+- Named exports only (no default exports)
+- Colocated tests: `ComponentName.test.tsx`
+
+## TypeScript
+
+- Strict mode — no `any`, no `@ts-ignore`
+- Prefer `type` over `interface` for simple types
+- Import types: `import type { X } from "..."`
+
+## Files
+
+- kebab-case for files: `element-utils.ts`
+- PascalCase for components: `LayerUI.tsx`
+
+## Excalidraw Patterns
+
+### Element utilities (`packages/element/src/`)
+
+- `get*` prefix for accessors: `getElementAbsoluteCoords`, `getBoundTextElement`, `getContainerElement`
+- `is*` prefix for type guards: `isInvisiblySmallElement`, `isHTMLSVGElement`
+- Mutation only through `mutateElement()` — never modify element objects directly
+
+### Actions (`packages/excalidraw/actions/`)
+
+- `action*` **prefix** (not suffix): `actionDeleteSelected`, `actionAlignTop`, `actionZoomIn`, `actionToggleTheme`
+- Created via `register({...})` from `./register`
+
+### Renderer vs Scene
+
+- `renderer/` — canvas draw functions: `renderStaticScene`, `renderInteractiveScene`, `renderNewElementScene`, `renderSceneToSvg`, `renderSnaps`
+- `scene/` — viewport logic, export, scroll, zoom, element selection queries (`Renderer.ts`, `export.ts`, `scroll.ts`, `zoom.ts`)
+
+## How to Verify
+
+1. **Type check**: `yarn test:typecheck` — validate strict-mode TypeScript compilation
+2. **Lint**: `yarn test:code` — zero warnings
+3. **Format**: `yarn test:other` — Prettier check

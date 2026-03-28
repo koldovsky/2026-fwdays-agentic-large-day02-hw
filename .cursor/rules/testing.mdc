@@ -1,0 +1,150 @@
+---
+description: Testing conventions for Excalidraw monorepo (Vitest + jsdom)
+globs: "**/*.test.ts,**/*.test.tsx"
+alwaysApply: false
+---
+
+# Testing Conventions
+
+## Runner & Environment
+
+- **Vitest** with `globals: true` — no need to import `describe`, `it`, `expect`
+- Import `vi` explicitly: `import { vi } from "vitest"`
+- Environment: `jsdom` with `vitest-canvas-mock` and `fake-indexeddb/auto`
+- Global setup: `setupTests.ts` (root) — do not duplicate its mocks in individual tests
+- Hook sequence is configured as parallel (`sequence.hooks: "parallel"`)
+
+## File Placement
+
+- Prefer package test directories used by this monorepo:
+  - `packages/excalidraw/tests/`
+  - `packages/math/tests/`
+  - `packages/utils/tests/`
+- App-level tests go in `excalidraw-app/tests/`
+- Colocate tests next to source only when a feature is tightly coupled to a module
+- Use `.test.tsx` for tests that render React components, `.test.ts` for pure logic
+
+## Test Helpers
+
+Use the shared helpers — do not reinvent rendering or pointer simulation:
+
+```typescript
+// Rendering & DOM
+import { render, fireEvent, act, unmountComponent, assertSelectedElements, mockBoundingClientRect } from "../test-utils";
+
+// Element creation & state access
+import { API } from "./helpers/api";
+
+// User interaction simulation
+import { Keyboard, Pointer, UI } from "./helpers/ui";
+```
+
+- `API.createElement({ type, ... })` — create test elements with defaults
+- `Pointer("mouse")` / `Pointer("touch")` / `Pointer("pen")` — simulate pointer events
+- `Keyboard.keyDown(KEYS.SHIFT)` — simulate keyboard events
+- `UI.clickTool("rectangle")` — click a toolbar tool
+- Access editor state via `window.h` (`h.state`, `h.elements`, `h.app`)
+
+## Structure
+
+```typescript
+import { reseed } from "@excalidraw/common";
+import { Excalidraw } from "../index";
+import { API } from "./helpers/api";
+import { render, unmountComponent } from "./test-utils";
+
+unmountComponent();
+
+beforeEach(() => {
+  localStorage.clear();
+  reseed(7);
+});
+
+describe("feature-name", () => {
+  beforeEach(async () => {
+    await render(<Excalidraw />);
+  });
+
+  it("should do the expected thing", async () => {
+    // arrange → act → assert
+  });
+});
+```
+
+- Call `unmountComponent()` at module top to clean up between test files
+- Call `reseed(7)` in `beforeEach` for deterministic random IDs
+- Clear `localStorage` in `beforeEach`
+- Render `<Excalidraw />` inside the describe's `beforeEach`, not globally
+
+## Spying on Renderers
+
+When testing visual output, spy on the render functions:
+
+```typescript
+import * as InteractiveCanvas from "../renderer/interactiveScene";
+import * as StaticScene from "../renderer/staticScene";
+
+const renderInteractiveScene = vi.spyOn(InteractiveCanvas, "renderInteractiveScene");
+const renderStaticScene = vi.spyOn(StaticScene, "renderStaticScene");
+
+beforeEach(() => {
+  renderInteractiveScene.mockClear();
+  renderStaticScene.mockClear();
+});
+```
+
+## How to Verify
+
+After writing or modifying tests, run these checks in order:
+
+1. **Run the specific test file** to confirm it passes:
+
+```bash
+yarn test:app --watch=false -- <path/to/file.test.ts[x]>
+```
+
+2. **Run the full test suite** to catch regressions:
+
+```bash
+yarn test:app --watch=false
+```
+
+3. **Check type safety** — tests must compile under strict mode:
+
+```bash
+yarn test:typecheck
+```
+
+4. **Lint the test code** — zero warnings allowed:
+
+```bash
+yarn test:code
+```
+
+5. **Check formatting** (mirrors CI):
+
+```bash
+yarn test:other
+```
+
+6. **Run everything at once** (mirrors CI):
+
+```bash
+yarn test:all
+```
+
+7. **Check coverage** if adding tests for uncovered code:
+
+```bash
+yarn test:coverage
+```
+
+Thresholds: 60% lines, 70% branches, 63% functions, 60% statements. Coverage must not drop below these after your changes.
+
+## Rules
+
+- No `any` in test code — type test data properly
+- Prefer `API.createElement()` over manual element object construction
+- Do not mock modules already mocked in `setupTests.ts` (`throttleRAF`, `ExcalidrawFontFace`, `matchMedia`, `FontFace`, `setPointerCapture`)
+- Keep tests focused: one behavior per `it()` block
+- Use descriptive test names: `it("should <expected behavior> when <condition>")`

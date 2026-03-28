@@ -1,0 +1,66 @@
+---
+description: Patterns for the @excalidraw/math package — branded types, factory functions, and geometry conventions
+globs: packages/math/**/*.ts
+alwaysApply: false
+---
+
+# Math Package Patterns
+
+## Branded Geometry Types
+
+Most math primitives are branded tuples; treat them as typed geometry values, not plain arrays or `{ x, y }` objects:
+
+- `GlobalPoint` / `LocalPoint` — `[x, y]` tuples with distinct brands
+- `Vector` — `[u, v]` tuple
+- `LineSegment<P>`, `Line<P>`, `Curve<P>`, `Triangle<P>`, `Rectangle<P>` — composite tuples
+- `Polygon<P>` — branded point array (`Point[]`)
+- `Radians` / `Degrees` — branded numbers
+- `Ellipse<P>` — `{ center, halfWidth, halfHeight }` (exception: not a tuple)
+
+Access coordinates by index (`p[0]`, `p[1]`), not by `.x` / `.y`.
+
+## Factory Functions
+
+Prefer factory functions at call sites; avoid direct casting in feature code:
+
+```typescript
+// ❌ BAD
+const p = [10, 20] as GlobalPoint;
+
+// ✅ GOOD
+import { pointFrom } from "./point";
+const p = pointFrom<GlobalPoint>(10, 20);
+```
+
+Key factories: `pointFrom`, `pointFromArray`, `pointFromPair`, `vector`, `vectorFromPoint`, `lineSegment`, `line`, `polygon`, `rectangle`, `curve`, `ellipse`.
+
+## Generic Constraints
+
+Functions must be generic over `GlobalPoint | LocalPoint` — never hardcode one:
+
+```typescript
+// ❌ BAD
+function midpoint(a: GlobalPoint, b: GlobalPoint): GlobalPoint
+
+// ✅ GOOD
+function midpoint<P extends GlobalPoint | LocalPoint>(a: P, b: P): P
+```
+
+## Leaf Package — No Cross-Dependencies
+
+`@excalidraw/math` must **never** import from `@excalidraw/element`, `@excalidraw/excalidraw`, or `excalidraw-app`. It may only use its own modules and `@excalidraw/common`.
+
+## Legacy `{ x, y }` Migration
+
+`GlobalCoord` and `LocalCoord` (object-shaped) are **deprecated** — marked with `TODO remove`. Do not use them in new code. Always use `GlobalPoint` / `LocalPoint` tuples.
+
+## Precision
+
+Prefer `PRECISION`/`isCloseTo` from `./utils` for geometric float comparisons. Use exact equality only when the algorithm explicitly requires it.
+
+## How to Verify
+
+1. **Math tests**: `yarn test:app --watch=false -- packages/math/tests/`
+2. **Type check**: `yarn test:typecheck` — branded types must compile under strict mode
+3. **Lint**: `yarn test:code`
+4. **Full suite**: `yarn test:all`

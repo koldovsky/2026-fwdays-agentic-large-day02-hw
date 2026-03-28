@@ -1,0 +1,46 @@
+---
+description: Security rules for handling sensitive files, secrets, encryption, and input validation
+alwaysApply: true
+---
+
+# Security Rules
+
+## Protected Files
+
+Never modify without explicit approval + full test suite + manual QA:
+
+- `packages/excalidraw/data/encryption.ts` — AES-GCM encrypt/decrypt
+- `packages/excalidraw/data/restore.ts` — file format compatibility
+- `excalidraw-app/data/index.ts` — share link encryption key handling
+- `excalidraw-app/collab/Collab.tsx` — collaboration reconciliation order
+
+## Secrets & Credentials
+
+- **Never commit** `.env.local`, `.env.*.local`, or files containing real API keys
+- `.env.development` and `.env.production` contain public client-side config values (dev/prod endpoints, Firebase config) — treat them as non-secret, but do not replace with private credentials
+- `VITE_APP_FIREBASE_CONFIG` is an OSS dev project config — not a secret, but never replace it with production credentials
+- Never log or expose encryption keys, `roomKey`, or `encryptionKey` values in console output or error messages
+
+## Encryption (E2E)
+
+- Share links use **AES-GCM** (`packages/excalidraw/data/encryption.ts`) — the encryption key lives in the URL **fragment** (`#json={id},{key}` or `#room={id},{key}`) and is **never sent to the server**
+- Do not change `IV_LENGTH_BYTES` (12) or `ENCRYPTION_KEY_BITS` without understanding the AES-GCM spec
+- Do not move the encryption key from the URL hash to query parameters or request body — this would expose it to the server
+- `getCryptoKey` sets `extractable: false` on import — do not change this
+
+## Input Validation (Embeddables)
+
+- Embeddable URLs are validated via regex allowlists in `packages/element/src/embeddable.ts` (YouTube, Vimeo, Figma, GitHub Gist, etc.)
+- The `validateEmbeddable` prop allows host apps to add custom URL validation — never bypass it
+- URL sanitization in `packages/common/src/url.ts` — do not weaken or remove URL validation checks
+- Hyperlink rendering in `packages/excalidraw/components/hyperlink/Hyperlink.tsx` — do not allow arbitrary `javascript:` or `data:` URLs
+
+## How to Verify
+
+1. **No secrets in diff**: `git diff --cached` — confirm no real API keys, tokens, or credentials are staged
+2. **Data restore/reconcile tests pass**: `yarn test:app --watch=false -- packages/excalidraw/tests/data`
+3. **Collab tests pass**: `yarn test:app --watch=false -- excalidraw-app/tests/collab.test.tsx`
+4. **URL validation tests pass**: `yarn test:app --watch=false -- packages/common/tests/url.test.tsx`
+5. **Type check**: `yarn test:typecheck` — encryption types must compile under strict mode
+6. **Full suite**: `yarn test:all`
+7. **Manual QA**: if encryption or share links were touched, verify a share link round-trip (create → open in incognito → content matches)
