@@ -1,0 +1,48 @@
+---
+description: "Use @excalidraw/element (packages/element) for canvas element logic and element types"
+globs: packages/element/src/**/*.ts,packages/element/src/**/*.tsx,packages/element/tests/**/*.ts,packages/element/tests/**/*.tsx,packages/element/*.ts,packages/common/src/**/*.ts,packages/common/src/**/*.tsx,packages/common/tests/**/*.ts,packages/common/tests/**/*.tsx,packages/common/*.ts,packages/utils/src/**/*.ts,packages/utils/src/**/*.tsx,packages/utils/tests/**/*.ts,packages/utils/tests/**/*.tsx,packages/utils/*.ts,packages/excalidraw/*.ts,packages/excalidraw/*.tsx,packages/excalidraw/actions/**/*.ts,packages/excalidraw/actions/**/*.tsx,packages/excalidraw/charts/**/*.ts,packages/excalidraw/charts/**/*.tsx,packages/excalidraw/components/**/*.ts,packages/excalidraw/components/**/*.tsx,packages/excalidraw/context/**/*.ts,packages/excalidraw/context/**/*.tsx,packages/excalidraw/data/**/*.ts,packages/excalidraw/data/**/*.tsx,packages/excalidraw/eraser/**/*.ts,packages/excalidraw/eraser/**/*.tsx,packages/excalidraw/fonts/**/*.ts,packages/excalidraw/fonts/**/*.tsx,packages/excalidraw/hooks/**/*.ts,packages/excalidraw/hooks/**/*.tsx,packages/excalidraw/lasso/**/*.ts,packages/excalidraw/lasso/**/*.tsx,packages/excalidraw/renderer/**/*.ts,packages/excalidraw/renderer/**/*.tsx,packages/excalidraw/scene/**/*.ts,packages/excalidraw/scene/**/*.tsx,packages/excalidraw/subset/**/*.ts,packages/excalidraw/subset/**/*.tsx,packages/excalidraw/tests/**/*.ts,packages/excalidraw/tests/**/*.tsx,packages/excalidraw/wysiwyg/**/*.ts,packages/excalidraw/wysiwyg/**/*.tsx,excalidraw-app/*.ts,excalidraw-app/*.tsx,excalidraw-app/app-language/**/*.ts,excalidraw-app/app-language/**/*.tsx,excalidraw-app/collab/**/*.ts,excalidraw-app/collab/**/*.tsx,excalidraw-app/components/**/*.ts,excalidraw-app/components/**/*.tsx,excalidraw-app/data/**/*.ts,excalidraw-app/data/**/*.tsx,excalidraw-app/share/**/*.ts,excalidraw-app/share/**/*.tsx,excalidraw-app/tests/**/*.ts,excalidraw-app/tests/**/*.tsx
+alwaysApply: false
+---
+
+# @excalidraw/element (`packages/element`)
+
+Published name: **`@excalidraw/element`**. Workspace folder: **`packages/element`**.
+
+## When to use it
+
+- **Element lifecycle and mutation**: creating/updating elements (`newElement`, `mutateElement`), duplication, drag, crop, embeddable/image helpers.
+- **Layout and transforms**: bounds, collision, distance, resize, transform handles, align, distribute, grid placement, z-index / fractional index, frames, groups.
+- **Relationships**: bindings, arrows / elbow arrows, element links, flowchart helpers.
+- **Selection and scene utilities**: selection logic, `Scene`, visible/non-deleted element helpers, versioning hashes (`hashElementsVersion`, etc.).
+- **Text on canvas**: text elements, wrapping, measurements (`textElement`, `textWrapping`, `textMeasurements`).
+- **Types and guards**: element unions, maps, predicates — import types from `@excalidraw/element/types` and use `typeChecks` / comparisons from the package instead of ad-hoc string checks when equivalents exist.
+
+## When to prefer something else
+
+- **Pure geometry / scalars** with no element-specific behavior → **`@excalidraw/math`** (see `math-module` rule).
+- **App-level state and UI orchestration** → `packages/excalidraw` / `excalidraw-app`; keep element package free of React and app wiring.
+
+## How to import
+
+- **Runtime API (default entry)**: `import { … } from "@excalidraw/element"`.
+- **Types only**: `import type { … } from "@excalidraw/element/types"` — match surrounding files; this is the usual pattern across the monorepo.
+- **Submodules** when nearby code already does (e.g. `@excalidraw/element/binding`, `@excalidraw/element/frame`) — stay consistent with the file you are editing.
+- **Visual debug helpers**: `import … from "@excalidraw/element/visualdebug"` only for dev/debug tooling (separate export in `package.json`).
+
+## Practices
+
+- **Before adding one-off element logic** in `packages/excalidraw`, `excalidraw-app/`, or other packages, skim **`packages/element/src/`** and **`src/index.ts`** for an existing export.
+- **New reusable behavior** belongs in **`packages/element`** with tests under **`packages/element/tests/`** or **`packages/element/src/__tests__/`**, not scattered copies in feature code.
+- **Layering**: `@excalidraw/element` depends on `@excalidraw/common` and `@excalidraw/math`; avoid dependency cycles (e.g. do not pull `packages/excalidraw` into `packages/element`).
+
+## Scope
+
+- This rule does **not** override **do-not-touch** files; if a change must touch protected layers, follow the process described there.
+- **Globs**: Match `src/`, `tests/`, and package-root `*.ts` where those packages use them, so local `dist/` and other build trees are not included. **`packages/excalidraw` and `excalidraw-app` have no `src/` directory** (flat layout); their patterns list root `*.{ts,tsx}` and known source subfolders. If you add another top-level folder that contains TypeScript sources in either place, extend the globs accordingly.
+
+## How to verify
+
+- Run `yarn test:typecheck` — ensures `@excalidraw/element` consumers and imports resolve.
+- Run tests under `packages/element/tests/` and `packages/element/src/__tests__/` when you change `packages/element` (or the full suite via `yarn test:update`).
+- Grep for misplaced logic: new element behavior should not duplicate large chunks in `packages/excalidraw` if it belongs in `packages/element`; imports should use `@excalidraw/element` / `@excalidraw/element/types` as documented above.
+- Confirm `packages/element` does not import from `packages/excalidraw` (no upward dependency cycle).

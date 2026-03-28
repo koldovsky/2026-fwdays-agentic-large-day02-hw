@@ -1,0 +1,28 @@
+---
+description: "Architecture constraints for Excalidraw"
+globs: packages/excalidraw/**
+alwaysApply: false
+---
+
+# Excalidraw Architecture
+
+## State Management
+- Custom state via actionManager — NOT Redux/Zustand/MobX
+- State updates: actionManager.dispatch() ONLY
+- State type: AppState (packages/excalidraw/types.ts)
+
+## Rendering
+- Canvas 2D rendering — NOT React DOM for drawing
+- Render pipeline: Scene → renderScene() → canvas context
+- DO NOT use react-konva, fabric.js, pixi.js
+
+## Dependencies
+- No new npm packages without explicit approval
+- Check packages/utils/ before adding external helpers
+
+## How to verify
+
+- Run `yarn test:typecheck` and `yarn build` after architectural or dependency changes.
+- Search the diff and codebase: state transitions in `packages/excalidraw` should go through `actionManager.dispatch` / existing action patterns, not a new global store (Redux, Zustand, MobX).
+- Rendering changes should still use the canvas pipeline; no new dependencies like `react-konva`, `fabric`, or `pixi.js` without explicit approval.
+- New helpers: prefer `packages/utils` or existing packages before adding npm packages; if a package was added, `yarn.lock` is updated and the change is intentional.

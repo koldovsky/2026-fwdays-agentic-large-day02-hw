@@ -1,0 +1,33 @@
+---
+description: "Use @excalidraw/math (packages/math) for 2D geometry and numeric helpers"
+globs: packages/math/**
+alwaysApply: false
+---
+
+# @excalidraw/math (`packages/math`)
+
+## When to use it
+
+- **2D geometry and algebra**: points (`pointFrom`, `GlobalPoint`, `LocalPoint`), vectors, distances, rotation, angles (`Radians`, `Degrees`), segments, lines, ellipses, curves, polygons, rectangles, triangles, ranges.
+- **Numeric utilities**: e.g. `clamp`, `round`, `roundToStep` when they already exist in this package — prefer importing instead of reimplementing.
+
+## How to import
+
+- Default entry: `import { … } from "@excalidraw/math"` and `import type { … } from "@excalidraw/math"`.
+- Submodules when the codebase already does (e.g. `@excalidraw/math/ellipse`, `@excalidraw/math/curve`, `@excalidraw/math/types`) — follow existing patterns in nearby files.
+
+## Practices
+
+- **Before adding inline math** in `packages/*` or `excalidraw-app/`, check `packages/math/src/` (exported from `src/index.ts`) for an existing helper or type.
+- **If something is missing** and will be reused: add it in `packages/math` with tests under `packages/math/tests/`, not as scattered one-off formulas in feature code.
+- **Consistency**: use package types (`GlobalPoint`, `LocalPoint`, etc.) for coordinates where the rest of the stack expects them.
+
+## Scope
+
+- This rule does **not** override **do-not-touch** files; if a change must touch protected layers, follow the process described there.
+
+## How to verify
+
+- Run `yarn test:typecheck` after edits that touch `@excalidraw/math` types or exports.
+- Run `packages/math/tests/` (or full `yarn test:update`) when adding or changing math helpers.
+- Review diffs for duplicate geometry: prefer `@excalidraw/math` imports over reimplemented distance/clamp/point helpers in feature code.
