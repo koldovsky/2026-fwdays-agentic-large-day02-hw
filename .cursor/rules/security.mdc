@@ -1,0 +1,64 @@
+---
+description: Excalidraw-focused security — file/library import, collab encryption, Firebase rules, canvas/SVG user content; generic OWASP marked ⚠️
+globs: "**/*.ts,**/*.tsx"
+alwaysApply: false
+---
+
+# Security (Excalidraw monorepo)
+
+Project-specific rules take priority. Generic OWASP advice is under **⚠️ Generic supplement** — apply only when clearly relevant.
+
+## `.excalidraw` / `.excalidrawlib` JSON import
+
+- Never treat uploaded, pasted, or fetched JSON as trusted before validation. Pipeline: `JSON.parse` → **`isValidExcalidrawData`** / **`isValidLibrary`** (`packages/excalidraw/data/json.ts`) → **`loadSceneOrLibraryFromBlob`** / **`parseLibraryJSON`** (`packages/excalidraw/data/blob.ts`).
+- No alternate import paths that skip validation or call `restoreElements` / `restoreLibraryItems` on raw user objects.
+- Stricter validation (schema, element caps, file-id allowlists) belongs next to these guards — not in ad-hoc callers.
+- **`packages/excalidraw/data/restore.ts`** is protected — changes require the process in `do-not-touch.mdc`.
+
+## Library fetch URL (SSRF / open redirect)
+
+- Remote libraries go through **`importLibraryFromURL`** (`packages/excalidraw/data/library.ts`): **`toValidURL`** → **`validateLibraryUrl`** (host/path allowlist).
+- New fetch targets must follow the same pattern — no blind `fetch(userSuppliedString)`.
+
+## Collaboration encryption
+
+- **Room key** lives in the hash fragment — never send in query strings or log it.
+- **Socket payload**: `excalidraw-app/collab/Portal.tsx` encrypts via **`encryptData`** (`packages/excalidraw/data/encryption.ts`, AES-GCM, random IV). Keep decryption aligned with the same module.
+- **Share / export**: key in **hash** (`#json=...`) — not sent to server. Preserve this when changing URL shapes.
+
+## Firebase (Firestore + Storage)
+
+- Rules: **`firebase-project/firestore.rules`** + **`firebase-project/storage.rules`**. Client: **`excalidraw-app/data/firebase.ts`**.
+- Security model relies on **opaque IDs**, **encryption**, and **no listing**. Any change that widens access, enables enumeration, or stores plaintext secrets needs security review.
+
+## Canvas / SVG user content
+
+- **Canvas**: untrusted scene data → drawn primitives/images. Keep bounds checks; reuse existing element/file validation.
+- **SVG export** (`packages/excalidraw/renderer/staticSvgScene.ts`): avoid executable SVG, unsafe `href`/`xlink:href`, unescaped HTML from elements. Use **`toValidURL`** / **`normalizeLink`**.
+- **DOM / React**: no `innerHTML` / unsanitized `dangerouslySetInnerHTML` for scene, library, or collaborator input.
+
+---
+
+## ⚠️ Generic supplement (OWASP-style)
+
+- **Injection**: parameterize queries; never interpolate user input into SQL/shell/templates.
+- **Auth**: use established libraries; no custom session/crypto.
+- **Secrets**: never log tokens, room keys, or share-link keys; never commit `.env` / API keys.
+- **XSS**: prefer `textContent` over `innerHTML`; sanitize before rendering HTML.
+- **Deserialization**: no `eval()` / `Function()` on untrusted data; always apply Excalidraw schema gates after `JSON.parse`.
+- **SSRF** (non-library): allowlist URLs for user-controlled `fetch` targets.
+- **Misconfiguration**: strict CSP where possible; suppress verbose errors in production.
+
+## Zero-trust AI output
+
+- Treat AI-generated patches as untrusted: review crypto, validation boundaries, Firebase rules, import paths.
+- Do not merge changes that bypass `isValidExcalidrawData` / `isValidLibrary` or weaken `validateLibraryUrl`.
+
+## How to verify
+
+1. `git diff --name-only` — if `firebase-project/*.rules` or `excalidraw-app/data/firebase.ts` changed, re-read rules for wider access or enumeration.
+2. Confirm new load flows call **`isValidExcalidrawData`** / **`isValidLibrary`** (or `loadSceneOrLibraryFromBlob` / `parseLibraryJSON`) — not raw restore.
+3. Confirm collab/share keys stay in **hash**, not query params or logs.
+4. `yarn audit` — no high/critical issues on dependency changes.
+5. `yarn lint` + typecheck — no new unsafe patterns.
+6. ⚠️ Search for `eval(`, `Function(`, risky `innerHTML` in new code paths.
