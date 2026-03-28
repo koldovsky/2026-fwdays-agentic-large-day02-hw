@@ -28,7 +28,7 @@ Perform a **focused, actionable code review** of the requested scope (diff, file
    Identify which files/commits to review. If unclear, use unstaged + staged changes or the last commit touching the feature.
 
 2. **Protected layers**  
-   Flag any edits to `packages/excalidraw/scene/renderer.ts`, `packages/excalidraw/data/restore.ts`, `packages/excalidraw/actions/manager.ts`, `packages/excalidraw/types.ts` — these require explicit process; call that out if present.
+   Flag any edits to `packages/excalidraw/scene/renderer.ts`, `packages/excalidraw/data/restore.ts`, `packages/excalidraw/actions/manager.tsx`, `packages/excalidraw/types.ts` — these require explicit process; call that out if present.
 
 3. **Security (client / monorepo)**  
    - No secrets in `VITE_*` or client bundles; no hardcoded credentials.  

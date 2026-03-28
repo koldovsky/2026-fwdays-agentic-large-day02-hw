@@ -1,6 +1,6 @@
 ---
 description: "Use @excalidraw/element (packages/element) for canvas element logic and element types"
-globs: packages/element/**, packages/excalidraw/**, packages/common/**, packages/utils/**, excalidraw-app/**
+globs: packages/element/**/*.ts,packages/element/**/*.tsx,packages/excalidraw/**/*.ts,packages/excalidraw/**/*.tsx,packages/common/**/*.ts,packages/common/**/*.tsx,packages/utils/**/*.ts,packages/utils/**/*.tsx,excalidraw-app/**/*.ts,excalidraw-app/**/*.tsx
 alwaysApply: false
 ---
 

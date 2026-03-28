@@ -33,7 +33,7 @@ Applies across the monorepo (`packages/*`, `excalidraw-app/`, `examples/`). When
 
 ## Protected and sensitive areas
 
-- Files listed in **do-not-touch** rules (`renderer.ts`, `restore.ts`, `manager.ts`, `types.ts`) affect compatibility and trust boundaries. Do not change them for convenience without the process described there—security regressions in those layers are especially costly.
+- Files listed in **do-not-touch** rules (`renderer.ts`, `restore.ts`, `manager.tsx`, `types.ts`) affect compatibility and trust boundaries. Do not change them for convenience without the process described there—security regressions in those layers are especially costly.
 
 ## Incident hygiene
 
