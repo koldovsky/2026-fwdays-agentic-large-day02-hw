@@ -26,6 +26,22 @@ Triggered by: "explore", "investigate", "how does X work?"
 5. Identify dependencies (imports from other packages)
 6. Document findings in a summary
 
+## Key Entry Points
+
+Start exploration from these modules depending on the area:
+
+- **State**: `packages/excalidraw/components/App.tsx` — owns `AppState`, wires `ActionManager`, `Scene`, `Store`
+- **Elements**: `packages/element/src/Scene.ts` — element list, maps, `sceneNonce` for render invalidation
+- **Actions**: `packages/excalidraw/actions/manager.tsx` — `ActionManager.executeAction()` dispatches all commands
+- **Rendering**: `packages/excalidraw/renderer/` — `renderStaticScene`, `renderInteractiveScene`, `renderNewElementScene`
+- **Scene logic**: `packages/excalidraw/scene/` — viewport, scroll, zoom, export, element selection queries
+
+## Common Data Flows
+
+- **User action**: input event → `App` → `ActionManager.executeAction()` → `ActionResult` → `App.syncActionResult` → React render → `Store.commit`
+- **Rendering**: `Scene` mutation (bumps `sceneNonce`) → `Renderer.getRenderableElements` → `renderStaticScene` / `renderInteractiveScene` → Canvas 2D context
+- **Element mutation**: always via `mutateElement()` from `@excalidraw/element` — never directly
+
 ## Outputs
 
 - Summary: purpose, key files, data flow, dependencies

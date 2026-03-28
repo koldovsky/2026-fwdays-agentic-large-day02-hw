@@ -24,6 +24,24 @@ alwaysApply: false
 - kebab-case for files: `element-utils.ts`
 - PascalCase for components: `LayerUI.tsx`
 
+## Excalidraw Patterns
+
+### Element utilities (`packages/element/src/`)
+
+- `get*` prefix for accessors: `getElementAbsoluteCoords`, `getBoundTextElement`, `getContainerElement`
+- `is*` prefix for type guards: `isInvisiblySmallElement`, `isHTMLSVGElement`
+- Mutation only through `mutateElement()` — never modify element objects directly
+
+### Actions (`packages/excalidraw/actions/`)
+
+- `action*` **prefix** (not suffix): `actionDeleteSelected`, `actionAlignTop`, `actionZoomIn`, `actionToggleTheme`
+- Created via `register({...})` from `./register`
+
+### Renderer vs Scene
+
+- `renderer/` — canvas draw functions: `renderStaticScene`, `renderInteractiveScene`, `renderNewElementScene`, `renderSceneToSvg`, `renderSnaps`
+- `scene/` — viewport logic, export, scroll, zoom, element selection queries (`Renderer.ts`, `export.ts`, `scroll.ts`, `zoom.ts`)
+
 ## How to Verify
 
 1. **Type check**: `yarn test:typecheck` — validate strict-mode TypeScript compilation

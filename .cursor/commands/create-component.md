@@ -6,7 +6,7 @@ Scaffold a new React component following Excalidraw project conventions.
 
 Provide the component name (PascalCase) and target directory. Example:
 
-```
+```bash
 /create-component MyPanel packages/excalidraw/components/
 ```
 
