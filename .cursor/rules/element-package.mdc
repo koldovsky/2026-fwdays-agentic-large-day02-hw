@@ -1,6 +1,6 @@
 ---
 description: "Use @excalidraw/element (packages/element) for canvas element logic and element types"
-globs: packages/element/**/*.ts,packages/element/**/*.tsx,packages/excalidraw/**/*.ts,packages/excalidraw/**/*.tsx,packages/common/**/*.ts,packages/common/**/*.tsx,packages/utils/**/*.ts,packages/utils/**/*.tsx,excalidraw-app/**/*.ts,excalidraw-app/**/*.tsx
+globs: packages/element/src/**/*.ts,packages/element/src/**/*.tsx,packages/element/tests/**/*.ts,packages/element/tests/**/*.tsx,packages/element/*.ts,packages/common/src/**/*.ts,packages/common/src/**/*.tsx,packages/common/tests/**/*.ts,packages/common/tests/**/*.tsx,packages/common/*.ts,packages/utils/src/**/*.ts,packages/utils/src/**/*.tsx,packages/utils/tests/**/*.ts,packages/utils/tests/**/*.tsx,packages/utils/*.ts,packages/excalidraw/*.ts,packages/excalidraw/*.tsx,packages/excalidraw/actions/**/*.ts,packages/excalidraw/actions/**/*.tsx,packages/excalidraw/charts/**/*.ts,packages/excalidraw/charts/**/*.tsx,packages/excalidraw/components/**/*.ts,packages/excalidraw/components/**/*.tsx,packages/excalidraw/context/**/*.ts,packages/excalidraw/context/**/*.tsx,packages/excalidraw/data/**/*.ts,packages/excalidraw/data/**/*.tsx,packages/excalidraw/eraser/**/*.ts,packages/excalidraw/eraser/**/*.tsx,packages/excalidraw/fonts/**/*.ts,packages/excalidraw/fonts/**/*.tsx,packages/excalidraw/hooks/**/*.ts,packages/excalidraw/hooks/**/*.tsx,packages/excalidraw/lasso/**/*.ts,packages/excalidraw/lasso/**/*.tsx,packages/excalidraw/renderer/**/*.ts,packages/excalidraw/renderer/**/*.tsx,packages/excalidraw/scene/**/*.ts,packages/excalidraw/scene/**/*.tsx,packages/excalidraw/subset/**/*.ts,packages/excalidraw/subset/**/*.tsx,packages/excalidraw/tests/**/*.ts,packages/excalidraw/tests/**/*.tsx,packages/excalidraw/wysiwyg/**/*.ts,packages/excalidraw/wysiwyg/**/*.tsx,excalidraw-app/*.ts,excalidraw-app/*.tsx,excalidraw-app/app-language/**/*.ts,excalidraw-app/app-language/**/*.tsx,excalidraw-app/collab/**/*.ts,excalidraw-app/collab/**/*.tsx,excalidraw-app/components/**/*.ts,excalidraw-app/components/**/*.tsx,excalidraw-app/data/**/*.ts,excalidraw-app/data/**/*.tsx,excalidraw-app/share/**/*.ts,excalidraw-app/share/**/*.tsx,excalidraw-app/tests/**/*.ts,excalidraw-app/tests/**/*.tsx
 alwaysApply: false
 ---
 
@@ -38,6 +38,7 @@ Published name: **`@excalidraw/element`**. Workspace folder: **`packages/element
 ## Scope
 
 - This rule does **not** override **do-not-touch** files; if a change must touch protected layers, follow the process described there.
+- **Globs**: Match `src/`, `tests/`, and package-root `*.ts` where those packages use them, so local `dist/` and other build trees are not included. **`packages/excalidraw` and `excalidraw-app` have no `src/` directory** (flat layout); their patterns list root `*.{ts,tsx}` and known source subfolders. If you add another top-level folder that contains TypeScript sources in either place, extend the globs accordingly.
 
 ## How to verify
 

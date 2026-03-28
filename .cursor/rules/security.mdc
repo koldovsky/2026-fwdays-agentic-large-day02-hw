@@ -1,5 +1,5 @@
 ---
-description: "Base security expectations for secrets, client exposure, XSS, and dependencies"
+description: "Base security: secrets, XSS, CSP, collaboration crypto, Firebase rules, dependencies"
 alwaysApply: true
 ---
 
@@ -31,6 +31,40 @@ Applies across the monorepo (`packages/*`, `excalidraw-app/`, `examples/`). When
 - **Prefer pinned or range-consistent versions** as the repo already does; flag unexpected major upgrades that widen supply-chain risk.
 - After adding or materially changing dependencies, run the project’s usual checks (`yarn test:typecheck`, `yarn build` as appropriate).
 
+## Content Security Policy (CSP)
+
+- **Treat CSP as part of the attack surface** whenever you change how scripts/styles load, add inline scripts, new origins for `fetch`/WebSocket, or hosting headers.
+- **Review directives** that typically affect this app: `default-src`, `script-src` (inline bootstrap in `excalidraw-app/index.html`, hashed/nonces if you tighten policy), `style-src`, `img-src`, `font-src`, `connect-src` (APIs, Firebase, collab/socket endpoints, CDNs), `frame-src` / `frame-ancestors`, `worker-src` (service worker / PWA).
+- **Where to look in-repo**
+  - **Deploy headers:** root `vercel.json` (`headers` for `/(.*)` and static assets); `public/_headers` where used for static hosts.
+  - **App shell:** `excalidraw-app/index.html` (inline scripts are CSP-relevant if a `Content-Security-Policy` meta tag or equivalent is introduced).
+  - **Vite:** `excalidraw-app/vite.config.mts` — `server.headers`, HTML plugins, or any middleware that injects policy; after `yarn build`, inspect `excalidraw-app/build/index.html` and emitted script chunk URLs (hashed assets vs. inline).
+- **Validate build output:** confirm the production bundle still satisfies the policy (no blocked inline without nonce/hash, no accidental `eval`/dynamic script insertion from new dependencies). Use browser devtools **Console** (CSP violations) and the **Network** panel response headers when testing a staging/prod-like host.
+
+## End-to-end encryption (collaboration and sharing)
+
+- **Document and verify** any change that touches how room/share keys are created, exchanged, stored client-side, or used for encrypt/decrypt — including error paths that might fall back to plaintext or log key material.
+- **Cryptographic primitives** for scenes and files use **Web Crypto AES-GCM** in `packages/excalidraw/data/encryption.ts` (`generateEncryptionKey`, `encryptData`, `decryptData`, IV handling). Do not swap algorithms or key lengths without a reviewed threat model and migration story.
+- **Collaboration and live sync (room key)** — primary code paths:
+  - `excalidraw-app/data/index.ts` — `generateCollaborationLinkData`, `getCollaborationLink` (key in URL hash / link shape; ensure keys are not sent to servers that should not see them).
+  - `excalidraw-app/collab/Portal.tsx` — encrypts outgoing payloads with `roomKey`.
+  - `excalidraw-app/collab/Collab.tsx` — decrypts incoming messages, loads encrypted files with `roomKey`, initializes room from link data.
+- **Firebase-persisted encrypted blobs** — `excalidraw-app/data/firebase.ts` encrypts/decrypts scene and file payloads with the collaboration key; keep storage rules aligned so ciphertext paths stay least-privilege (see Firebase section).
+- **Share/export flows** — `exportToBackend` and related paths in `excalidraw-app/data/index.ts` put encryption keys in the **hash** deliberately so they are not sent as query params; preserve that invariant when changing URL or backend integration.
+- **Rotation / lifecycle:** room keys are effectively session/scene keys; document behavior when regenerating links, rejoining rooms, or clearing local state so reviewers can confirm there is no silent downgrade.
+
+## Firebase Security Rules
+
+- **Mandatory review** when Firestore/Storage paths, client SDK usage, or collaboration file prefixes change: `firebase-project/firestore.rules` and `firebase-project/storage.rules`, plus `firebase-project/firestore.indexes.json` for any new or altered queries.
+- **Deny-by-default:** rules should default to `false` and allow only explicit, minimal paths (e.g. room/scene/file prefixes the app uses). Avoid catch-all `read, write: if true` except in documented local-only emulator fixtures.
+- **Least privilege:** scope reads/writes to the smallest path patterns and conditions (e.g. validation on document shape/size where rules language allows); ensure public upload paths cannot overwrite arbitrary users’ data.
+- **Indexes:** if client code adds `where`/`orderBy` combinations, update `firestore.indexes.json` and deploy or emulator-test so queries do not rely on accidental broad permissions.
+- **How to run the rules emulator (local)**
+  - Install [Firebase CLI](https://firebase.google.com/docs/cli) if not already available.
+  - From `firebase-project/` (where `firebase.json` points at `firestore.rules` / `storage.rules`), run e.g. `firebase emulators:start --only firestore,storage` and exercise the app against emulator config, or use the **Firestore / Storage Rules** tabs in the Emulator UI to simulate allow/deny for representative paths.
+- **Console Rules Playground:** for quick what-if checks, use the Firebase console Rules Playground against copies of the same rule files (keep in sync with git).
+- **Cross-check app paths:** grep `excalidraw-app/` for Firestore/Storage `ref`/`doc` paths and confirm each is covered intentionally by the rules files.
+
 ## Protected and sensitive areas
 
 - Files listed in **do-not-touch** rules (`renderer.ts`, `restore.ts`, `manager.tsx`, `types.ts`) affect compatibility and trust boundaries. Do not change them for convenience without the process described there—security regressions in those layers are especially costly.
@@ -43,5 +77,8 @@ Applies across the monorepo (`packages/*`, `excalidraw-app/`, `examples/`). When
 
 - **Secrets**: search the branch for patterns like `api_key`, `private_key`, `password=`, long base64 blobs, and real tokens; ensure `.env*.local` is not committed; confirm server-only values are not in `VITE_*` or client bundles.
 - **XSS / DOM**: review uses of `dangerouslySetInnerHTML`, `innerHTML`, `eval`, `new Function`, and raw SVG/HTML insertion; external `target="_blank"` links should include `rel="noopener noreferrer"` where applicable.
+- **CSP**: diff `vercel.json`, `public/_headers`, and any new meta/http headers or Vite `server.headers`; run a production-like build and confirm no CSP violations for `script-src`, `style-src`, `connect-src`, and related directives; if policy is tightened, verify `excalidraw-app/index.html` inline bootstraps are allowed via hash/nonce or refactored out.
+- **Collaboration crypto**: trace `roomKey` / `encryptionKey` from link generation through `Portal` / `Collab` / `firebase.ts`; ensure keys stay off wire where intended, errors do not leak keys, and `encryption.ts` usage remains AES-GCM with correct IV handling.
+- **Firebase rules**: read `firebase-project/firestore.rules` and `firebase-project/storage.rules` for deny-default and path alignment with `excalidraw-app/data/firebase.ts` (and related callers); run Emulator or Rules Playground scenarios for allow/deny; confirm `firestore.indexes.json` matches new queries.
 - **Dependencies**: after `package.json` changes, use the workspace `yarn.lock`; run `yarn test:typecheck` and `yarn build` as appropriate.
 - **Trust boundaries**: treat import/export and paste paths as untrusted; do not merge changes that skip validation in `restore` or related flows without the **do-not-touch** process.
