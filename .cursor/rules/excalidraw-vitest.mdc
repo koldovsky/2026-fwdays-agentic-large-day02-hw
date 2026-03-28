@@ -1,0 +1,24 @@
+---
+description: Тести Vitest і Testing Library для packages/excalidraw
+globs: packages/excalidraw/**/*.test.ts*
+alwaysApply: false
+---
+
+# Тести в `packages/excalidraw`
+
+## Налаштування
+
+- Запуск з кореня: `yarn test:app` (Vitest). Для вузького файлу: `yarn test:app -- packages/excalidraw/tests/foo.test.tsx`.
+- У тестах використовуй хелпери з `packages/excalidraw/tests/helpers/` (`api.ts`, `ui.ts`, `mocks.ts`, `constants.ts`) замість дублювання налаштувань рендеру.
+
+## Стиль тестів
+
+- Prefer `screen.getByRole` / `getByLabelText` замість прив’язки до внутрішніх класів CSS, де це можливо.
+- Снапшоти — лише для стабільного SVG/експорту; для UI-логіки краще явні очікування.
+- Після змін у поведінці оновлюй снапшоти цілеспрямовано: `yarn test:update` тільки коли зміна навмисна.
+
+## How to verify
+
+1. `yarn test:app -- path/to/your.test.tsx --watch=false` — усі тести у файлі зелені.
+2. Якщо змінювався снапшот: у PR видно оновлений `.snap` і в описі зазначено причину.
+3. `yarn test:code` без нових lint-помилок у тестових файлах.

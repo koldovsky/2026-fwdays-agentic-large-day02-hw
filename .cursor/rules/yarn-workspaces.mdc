@@ -1,0 +1,24 @@
+---
+description: Yarn workspaces і команди монорепозиторію Excalidraw
+alwaysApply: true
+---
+
+# Монорепозиторій: Yarn
+
+## Обов’язково
+
+- Менеджер пакетів: **Yarn 1.x** (`packageManager: yarn@1.22.22` у корені). Не пропонувати `npm install` / `pnpm` як заміну в скриптах або документації цього форку.
+- Залежності воркспейсів: додавати через `yarn workspace <name> add <pkg>` або редагувати відповідний `package.json` у `packages/*` / `excalidraw-app` з подальшим `yarn install` з кореня.
+- Збірка пакетів перед локальним прогоном застосунку, якщо змінювався пакет: `yarn build:packages` (або вибірково `yarn build:excalidraw` тощо).
+
+## Корисні шляхи
+
+- Застосунок: `excalidraw-app/`
+- Бібліотека canvas: `packages/excalidraw/`
+- Спільні типи/утиліти: `packages/common`, `packages/element`, `packages/math`, `packages/utils`
+
+## How to verify
+
+1. У терміналі з кореня репозиторію: `yarn -v` і переконатися, що команди з `package.json` виконуються через `yarn`, не `npm run`.
+2. Після змін залежностей: `yarn install` завершується без помилок; lockfile оновлюється осмислено (без масових несуттєвих дифів без потреби).
+3. `yarn build` з кореня (збирає app через `excalidraw-app`) проходить без помилок.

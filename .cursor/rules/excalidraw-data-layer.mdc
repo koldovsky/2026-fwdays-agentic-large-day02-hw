@@ -1,0 +1,23 @@
+---
+description: Відновлення сцени, міграції та data-шар у packages/excalidraw/data
+globs: packages/excalidraw/data/**/*.ts
+alwaysApply: false
+---
+
+# Шар `packages/excalidraw/data`
+
+## Роль
+
+- Файли тут відповідають за **restore**, реконсиляцію, серіалізацію та цілісність структури елементів. Помилки ламають сумісність `.excalidraw` і колаборацію.
+
+## Правила
+
+- Нові поля елементів: оновлюй типи, міграції версій схеми та шляхи restore так, щоб старі файли не ламались (деградація або дефолти).
+- Не видаляти гілки `migrate*` без заміни та тестів на старі payload-и.
+- Порівняння та клонування елементів — через існуючі утиліти пакета, а не глибокий `JSON.parse(JSON.stringify(...))` для production-шляхів без обґрунтування.
+
+## How to verify
+
+1. Запустити тести data-шару: `yarn test:app packages/excalidraw/tests/data/` (або конкретний файл на кшталт `restore.test.ts`).
+2. Вручну імпортувати старий `.excalidraw` з `packages/excalidraw/tests/fixtures/` у dev-режимі, якщо змінювалась міграція.
+3. `yarn test:typecheck` — без помилок у типах елементів.
