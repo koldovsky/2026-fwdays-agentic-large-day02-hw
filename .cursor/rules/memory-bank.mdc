@@ -1,0 +1,45 @@
+---
+description: "Memory Bank pattern — keep Excalidraw project context docs up to date"
+globs: "docs/**,packages/**/*.ts,packages/**/*.tsx,excalidraw-app/**/*.ts,excalidraw-app/**/*.tsx,.cursor/**"
+alwaysApply: true
+---
+
+# Memory Bank
+
+The Memory Bank lives in `docs/memory/` and is the single source of truth for project context across sessions. It must be kept current after every meaningful change.
+
+## Required Files
+
+| File | Purpose |
+|------|---------|
+| `projectbrief.md` | Goals, scope, and non-goals |
+| `productContext.md` | Why the project exists, user problems it solves |
+| `systemPatterns.md` | Architecture decisions, recurring design patterns |
+| `techContext.md` | Stack, tooling, environment constraints |
+| `activeContext.md` | Current focus, recent decisions, next steps |
+| `progress.md` | What works, what doesn't, known issues |
+
+## Update Rules
+
+- After **any code change**: update `activeContext.md` (current focus) and `progress.md` (what changed)
+- After **canvas rendering changes** (renderer.ts, interactiveScene.ts): update `systemPatterns.md` with the render pipeline impact
+- After **element type or immutability changes** (packages/element): update `systemPatterns.md` (element contract) and `techContext.md`
+- After **action system changes** (actions/manager.ts, actionManager.dispatch): update `systemPatterns.md` (state-management pattern)
+- After **architecture decisions**: update `systemPatterns.md`
+- After **dependency or tooling changes**: update `techContext.md`
+- After **scope changes**: update `projectbrief.md` and `productContext.md`
+
+## Workflow
+
+1. Read relevant Memory Bank files at the start of a session to restore context
+2. Make changes
+3. Update the affected Memory Bank files before finishing
+4. Keep entries concise — the Memory Bank is reference material, not a log
+
+## How to verify
+
+```bash
+ls docs/memory/          # all 6 required files must exist
+wc -l docs/memory/*.md   # each file should be under 200 lines
+git diff docs/memory/    # confirm updates reflect actual changes made in the session
+```
