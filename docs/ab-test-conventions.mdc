@@ -1,0 +1,29 @@
+---
+description: "A/B test results for prompt: Create a tooltip component"
+globs: ""
+alwaysApply: false
+---
+
+# A/B Test: "Create a tooltip component"
+
+Context rule: `.cursor/rules/conventions.mdc`
+
+---
+
+## Comparison: Run A vs Run B
+
+| Criterion | Run A (rule ON) | Run B (rule OFF) |
+|---|---|---|
+| **Export style** | Named export (`export const Tooltip`) | Default export (`export default Tooltip`) |
+| **Props interface name** | `interface TooltipProps` | `interface Props` (violates naming convention) |
+| **Type safety** | `import type { ReactNode }`, no `any` | `children: any` |
+| **Component type** | Functional, no local state — pure display | `useState` for visibility (unnecessary local state) |
+| **Import style** | `import type { ReactNode } from "react"` | `import React, { useState } from "react"` |
+| **File naming** | `Tooltip.tsx` (PascalCase — correct for component) | `Tooltip.tsx` (same, but no colocated test created) |
+
+**Conclusion**: The conventions.mdc rule effectively enforces:
+- Named exports over default exports
+- `{ComponentName}Props` interface naming
+- `import type` for type-only imports
+- No `any` for prop types
+- Keeping display components stateless where state is unnecessary

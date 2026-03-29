@@ -1,0 +1,29 @@
+---
+description: "Testing conventions — apply when writing or modifying tests"
+globs: "packages/**/*.test.ts,packages/**/*.test.tsx"
+alwaysApply: false
+---
+
+# Testing
+
+## Context
+
+Excalidraw has complex rendering and state logic. Inconsistent test patterns
+lead to false positives and missed regressions, especially around canvas
+rendering and state mutations.
+
+## Rule
+
+- Colocate tests next to the file under test: `element-utils.test.ts` beside `element-utils.ts`
+- Use `describe` blocks to group related cases; name them after the function or behavior under test
+- Test behavior, not implementation — assert on outputs and state, not internal calls
+- Mock only external I/O (fetch, localStorage); NEVER mock internal Excalidraw modules
+- DO NOT test protected files directly (see `do-not-touch.mdc`); test through their public API
+- AVOID snapshot tests for canvas output — they are brittle and environment-dependent
+- Use `vi.fn()` / `vi.spyOn()` from Vitest; NEVER use Jest globals directly
+
+## How to verify
+
+1. Run `yarn test:app --watch=false` — all tests must pass with no skipped cases
+2. Check that no test file imports from `scene/renderer.ts`, `data/restore.ts`, `actions/manager.ts`, or `types.ts` directly to spy on internals
+3. Confirm new test files are colocated with their source file, not placed in a separate `__tests__` directory

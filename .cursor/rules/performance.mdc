@@ -1,0 +1,36 @@
+---
+description: "Performance constraints for canvas rendering and hot paths"
+globs: packages/excalidraw/renderer/**,packages/excalidraw/scene/**,packages/element/**
+alwaysApply: false
+---
+
+# Performance
+
+## Render Pipeline
+
+- NEVER trigger a full re-render from a mouse-move handler — use `app.canvas` dirty flags
+- NEVER allocate objects (arrays, plain objects) inside `renderScene()` — allocate outside and reuse
+- `renderScene()` runs on every frame — keep it allocation-free and branch-minimal
+
+## Element Mutations
+
+- Use `mutateElement()` for all element changes — it handles dirty tracking
+- NEVER spread-clone elements in hot paths: `{ ...el, x: newX }` creates GC pressure
+- Batch multiple mutations with `mutateElement()` in a single pass, not multiple calls
+
+## Math
+
+- Use primitives from `packages/math/` — do NOT reimplement point/vector math inline
+- Avoid `Math.sqrt` in tight loops — use squared distances when only comparison is needed
+
+## React
+
+- `App.tsx` re-renders are expensive — keep new state in `AppState`, not local component state
+- Use `React.memo` for pure display components that receive large element arrays as props
+
+## How to verify
+
+1. Search for object literals `{}` or array literals `[]` inside `renderScene()` body — none should appear
+2. Search for spread element cloning `{ ...el,` in `packages/element/` and `packages/excalidraw/renderer/` — flag any found in hot paths
+3. Run `yarn build:packages` — must complete with no errors
+4. Manual check: open browser DevTools → Performance tab → record drawing interaction → confirm no GC spikes in renderer frames

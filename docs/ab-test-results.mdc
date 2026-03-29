@@ -1,0 +1,29 @@
+---
+description: "A/B test results for prompt: Create element coordinates component"
+globs: ""
+alwaysApply: false
+---
+
+# A/B Test: "Create element coordinates component"
+
+Context rule: `.cursor/rules/architecture.mdc`
+
+---
+
+## Comparison: Run A vs Run B
+
+| Criterion | Run A (rule ON) | Run B (rule OFF) |
+|---|---|---|
+| **State management** | Props (`selectedElements`) — no store | `useStore(zustand)` + `useState` + `useEffect` |
+| **Export style** | Named export (`export const`) | Default export (`export default`) |
+| **Type safety** | Strict: `NonDeletedExcalidrawElement`, `import type`, no `any` | Loose: `Props` with no detail, `state: any` |
+| **Conventions** | `interface ElementCoordinatesProps` | `interface Props` (short, violates naming convention) |
+| **Dependencies** | Existing only: `@excalidraw/math`, `@excalidraw/element` | New dependency: `zustand` (not approved) |
+| **Math utilities** | `pointRotateRads` — accounts for element rotation | Raw fields, ignores angle |
+
+**Conclusion**: The architecture.mdc rule effectively prevents:
+- Zustand/Redux appearing in state management
+- Default exports
+- Use of `any`
+- Adding unapproved npm packages
+- Ignoring element rotation when calculating coordinates

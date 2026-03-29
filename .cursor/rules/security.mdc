@@ -1,0 +1,36 @@
+---
+description: "Security constraints for Excalidraw — applies to all code"
+globs: ""
+alwaysApply: true
+---
+
+# Security
+
+## User Data
+
+- NEVER log or expose element content, user IDs, or collaboration room keys
+- NEVER store sensitive data in `localStorage` without explicit user consent
+- Firebase config is public (client SDK) — do NOT treat it as a secret, but do NOT add server keys to frontend code
+
+## Input Handling
+
+- NEVER use `dangerouslySetInnerHTML` — all user content is rendered to canvas, not DOM
+- NEVER use `eval()` or `new Function()` with user-provided strings
+- Sanitize any data loaded from external URLs before passing to scene restore
+
+## Collaboration
+
+- Room keys live in the URL hash (`#roomId=...`) — NEVER send them to any backend
+- NEVER log `roomKey` or `encryptionKey` values, even at debug level
+
+## Dependencies
+
+- No new npm packages without explicit approval (see `architecture.mdc`)
+- Audit new packages for known CVEs before adding
+
+## How to verify
+
+1. Search for `dangerouslySetInnerHTML` in `excalidraw-app/` and `packages/` — must return no results
+2. Search for `console.log` near `roomKey`, `encryptionKey` — must return no results
+3. Check `excalidraw-app/collab/` for any direct backend calls with URL hash params
+4. Run `yarn test:code` — ESLint security rules must pass
