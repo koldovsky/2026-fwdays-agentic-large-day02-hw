@@ -1,5 +1,23 @@
 # AGENTS.md
 
+## Project Overview
+
+Excalidraw is an open-source virtual whiteboard for sketching hand-drawn-like diagrams. It supports real-time collaboration, end-to-end encrypted sharing, and an embeddable React component library (`@excalidraw/excalidraw`). The codebase is a monorepo combining the core library, the production web app, and shared utility packages.
+
+## Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Language | TypeScript (strict mode) |
+| UI | React 18 (functional components + hooks only) |
+| Build tool | Vite |
+| Package manager | Yarn 1.22.22 (workspaces monorepo) |
+| Testing | Vitest 3 + jsdom + vitest-canvas-mock |
+| Linting | ESLint + Prettier (enforced via Husky pre-commit) |
+| Rendering | Canvas 2D API (no React DOM for drawing) |
+| Collab | WebSocket (Socket.io) + Firebase Firestore |
+| State | React class state + Jotai atoms (app layer) |
+
 ## Project Structure
 
 Excalidraw is a **monorepo** with a clear separation between the core library and the application:
@@ -35,7 +53,7 @@ yarn build:app              # web app only
 
 # Testing
 yarn test                   # vitest
-yarn test:update            # run all tests with snapshot updates — run before committing
+yarn test:update            # update snapshots for app tests (vitest) — use when snapshots changed
 yarn test:typecheck         # tsc type check
 yarn test:all               # typecheck + lint + prettier + vitest
 yarn test:coverage          # with coverage report
@@ -95,9 +113,9 @@ User interaction → Tool handler (App.tsx)
 - **No Redux/Zustand/MobX** — state goes through `actionManager`
 - **No `any`**, no `@ts-ignore` — TypeScript strict mode throughout
 - **Protected files** — never modify without full test suite + manual QA:
-  - `packages/excalidraw/scene/renderer.ts`
+  - `packages/excalidraw/scene/Renderer.ts`
   - `packages/excalidraw/data/restore.ts`
-  - `packages/excalidraw/actions/manager.ts`
+  - `packages/excalidraw/actions/manager.tsx`
   - `packages/excalidraw/types.ts`
 
 ## Public API

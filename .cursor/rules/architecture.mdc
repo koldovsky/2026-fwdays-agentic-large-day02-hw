@@ -9,7 +9,7 @@ alwaysApply: false
 ## State Management
 
 - Custom state via actionManager — NOT Redux/Zustand/MobX
-- State updates: actionManager.dispatch() ONLY
+- State updates: actionManager.executeAction() ONLY
 - State type: AppState (packages/excalidraw/types.ts)
 
 ## Rendering

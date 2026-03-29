@@ -25,7 +25,7 @@ Create a new Excalidraw UI component following project conventions.
 
 3. If the component reads state — accept it via props from `AppState`, not local `useState`
 
-4. Run `yarn test packages/excalidraw` — all tests must pass
+4. Run `yarn test:app --watch=false` and `yarn test:typecheck` — both must pass with no errors
 
 ## Output
 

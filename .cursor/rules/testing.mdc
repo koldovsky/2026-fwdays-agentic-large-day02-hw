@@ -24,6 +24,6 @@ rendering and state mutations.
 
 ## How to verify
 
-1. Run `yarn test packages/excalidraw` — all tests must pass with no skipped cases
+1. Run `yarn test:app --watch=false` — all tests must pass with no skipped cases
 2. Check that no test file imports from `scene/renderer.ts`, `data/restore.ts`, `actions/manager.ts`, or `types.ts` directly to spy on internals
 3. Confirm new test files are colocated with their source file, not placed in a separate `__tests__` directory

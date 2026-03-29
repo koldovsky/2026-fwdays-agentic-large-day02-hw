@@ -26,7 +26,12 @@ Triggered by: "update memory bank", "sync docs",
    - Dependency change → `techContext.md`
    - Scope change → `projectbrief.md` + `productContext.md`
 4. Verify updated content against actual source code
-5. Ensure each file stays under 200 lines
+5. If changes affect architecture or data flows — sync Excalidraw diagrams in `docs/`:
+   - Check `docs/**/*.excalidraw` for any diagrams referencing changed modules
+   - Verify that service/module names on diagrams match current file/class names in code
+   - Update interaction arrows (API calls, events) to reflect actual current call sites
+   - Add a reference to the updated diagram file in the relevant Memory Bank file (e.g. `systemPatterns.md`)
+6. Ensure each file stays under 200 lines
 
 ## Outputs
 
