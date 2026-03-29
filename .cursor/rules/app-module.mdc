@@ -1,0 +1,36 @@
+---
+description: "Conventions for excalidraw-app — collab, Firebase, AI backend integrations"
+globs: excalidraw-app/**/*.ts,excalidraw-app/**/*.tsx
+alwaysApply: false
+---
+
+# App Module Conventions
+
+## Collab
+
+- Collab logic lives in `excalidraw-app/collab/` — do NOT move it to `packages/`
+- WebSocket URL comes from `VITE_APP_WS_SERVER_URL` — NEVER hardcode
+- All collab state goes through `CollabAPI` — do NOT access socket directly from components
+
+## Firebase
+
+- Firebase calls are isolated in `excalidraw-app/data/firebase.ts` — do NOT spread Firebase imports across the app
+- Use the existing `saveToFirebase` / `loadFromFirebase` helpers — do NOT call Firestore SDK directly from components
+- Firebase config is injected via `VITE_APP_FIREBASE_CONFIG` env var — do NOT hardcode project IDs
+
+## AI Backend
+
+- AI requests go through `VITE_APP_AI_BACKEND` — NEVER call external AI APIs directly from frontend
+- Keep AI feature code gated behind a feature flag check before shipping
+
+## General
+
+- App-specific code stays in `excalidraw-app/` — do NOT leak app concerns into `packages/excalidraw/`
+- Use `import type` for type-only imports from `packages/`
+
+## How to verify
+
+1. Search for `firebase` imports outside `excalidraw-app/data/firebase.ts` — none should appear
+2. Search for hardcoded WebSocket URLs (`ws://`, `wss://`) in `excalidraw-app/` — must return no results
+3. Search for `VITE_APP_WS_SERVER_URL`, `VITE_APP_AI_BACKEND` — must only be read via `import.meta.env`
+4. Run `yarn build:app` — must build with no errors
