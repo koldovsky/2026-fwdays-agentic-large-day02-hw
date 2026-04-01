@@ -1,0 +1,28 @@
+---
+description: "Vitest and testing-library conventions — when adding or editing tests"
+globs: "**/*.test.ts,**/*.test.tsx,**/tests/**/*.ts,**/tests/**/*.tsx,setupTests.ts,vitest.config.mts"
+alwaysApply: false
+---
+
+# Testing conventions
+
+## Context
+
+The monorepo uses Vitest with jsdom, global test APIs, shared setup in `setupTests.ts`, and path aliases mirroring package imports (`vitest.config.mts`). Consistent test layout and assertions keep CI predictable and snapshots meaningful.
+
+## Rule
+
+- Place colocated tests next to source as `*.test.ts` / `*.test.tsx` when testing a single module; use `**/tests/**` for broader integration or shared helpers under `packages/excalidraw/tests/`.
+- Use Testing Library patterns for React: query by role/label where possible; AVOID testing implementation details unless necessary for complex canvas/renderer behavior.
+- Prefer `expect` from Vitest; use `vi.mock` / `vi.fn` for network, `window`, or heavy deps; reuse existing mocks in `packages/excalidraw/tests/helpers/` before adding new global mocks.
+- For canvas- or RAF-dependent code, rely on `vitest-canvas-mock` and existing throttle mocks from setup; DO NOT skip tests that need timing without `vi.useFakeTimers()` and documented rationale.
+- Snapshot updates: run `yarn test:update` (or `vitest --update`) only when output changes are intentional; NEVER commit snapshot drift from flaky or environment-specific output.
+- Coverage thresholds are configured in `vitest.config.mts`; if you exclude files from coverage, document why in the PR and keep exclusions minimal.
+- AVOID `any` in tests; type fixtures with the same types the production code uses (`AppState`, element types, etc.).
+
+## How to verify
+
+1. Open a matching test file such as `*.test.ts`, `*.test.tsx`, a file under `**/tests/**`, `setupTests.ts`, or `vitest.config.mts`, then ask the agent to add or revise a test; verify it follows this rule's patterns around Vitest APIs, Testing Library queries, existing mocks, and snapshot discipline.
+2. Ask the agent for a test that relies on discouraged patterns in a matching file, such as broad implementation-detail assertions, untyped fixtures, or ad hoc global mocks; verify it redirects toward the existing test conventions.
+3. Run `yarn test:app --watch=false` (or a filtered path: `yarn test:app path/to/file.test.tsx --watch=false`).
+4. Run `yarn test:update` before committing when snapshots are intentional, run `yarn test:typecheck` if tests import types or exercise new public APIs, and optionally run `yarn test:coverage` for critical-path changes.

@@ -1,0 +1,52 @@
+---
+description: "Security-sensitive changes — XSS, CSP, imports, encryption, Firebase — when editing app, data, export, or backend rules"
+globs: "packages/**/*.{ts,tsx},excalidraw-app/**/*.{ts,tsx},firebase-project/**/*"
+alwaysApply: false
+---
+
+# Excalidraw security
+
+## Context
+
+Excalidraw handles untrusted user content (drawings, pasted text, imported files, embedded scenes, libraries) and may sync data through Firebase or collaboration channels. Mistakes here enable cross-site scripting, data leaks, or weakened isolation. This rule keeps changes aligned with how the codebase already mitigates those risks.
+
+## Rule
+
+### XSS and DOM safety
+
+- Treat all user-controlled strings (element text, labels, URLs, filenames, library metadata) as untrusted until validated or encoded for the target sink (DOM attribute, SVG, clipboard, HTML).
+- Prefer building SVG with DOM APIs (`createElementNS`, `setAttribute`) and structured serialization over concatenating raw user input into markup strings.
+- When rendering or exporting SVG, DO NOT inject unsanitized user text into places that the browser may interpret as markup or script (e.g. foreign content, `href`, `xlink:href`, inline event handlers).
+- For pasted or imported SVG, follow existing validation paths (e.g. parse and reject `parsererror`, normalize via established helpers); DO NOT bypass checks to “fix” rendering.
+- AVOID `dangerouslySetInnerHTML`, `innerHTML` assignment with dynamic user data, and `eval` / `new Function` on any user-derived input.
+
+### Content Security Policy
+
+- Assume production may run under a strict CSP: avoid inline scripts where a nonce/hash-based policy would break; prefer external modules and static asset loading patterns consistent with Vite output.
+- When adding new dynamic script or worker loading, document required CSP directives (`script-src`, `connect-src`, `worker-src`, etc.) and keep origins as narrow as practicable.
+- DO NOT introduce dependencies that require `'unsafe-eval'` or broad `'unsafe-inline'` unless explicitly approved and documented.
+
+### Imported files (.excalidraw, libraries, embedded scenes)
+
+- Preserve schema validation and restore/sanitization in the data pipeline; never skip validation to merge or preview hostile files faster.
+- Libraries and `.excalidraw` payloads can carry arbitrary structure: validate versions, reject unknown critical fields where appropriate, and avoid executing serialized “logic.”
+- When handling binary blobs or data URLs, validate MIME type and size expectations; DO NOT fetch or execute remote URLs from file content without existing embed validation rules.
+
+### Collaboration encryption (end-to-end)
+
+- Collaboration encryption uses Web Crypto (`packages/excalidraw/data/encryption.ts`, AES-GCM, IV handling). NEVER roll custom crypto, downgrade key length, or log/export raw keys, IVs, or plaintext scene payloads.
+- Keys must remain client-side for true E2E guarantees; DO NOT send decryption keys to servers or third parties in new code paths.
+- Use existing helpers (`generateEncryptionKey`, `encryptData`, `decryptData`, etc.) for any change to encrypted payloads; keep wire format and versioning compatible with existing clients.
+
+### Firebase and backend rules
+
+- Firestore rules live under `firebase-project/firestore.rules`. Any change to client read/write patterns must remain compatible with these rules; tighten rules instead of opening `allow` broadly.
+- NEVER set permissive rules (e.g. unscoped `allow write: if true` on collections with user data) without explicit security review.
+- Client code must not assume secret data is hidden in Firestore; only store what the rules intentionally expose.
+
+## How to verify
+
+1. Open a matching file under `packages/`, `excalidraw-app/`, or `firebase-project/`, then ask the agent to make a security-sensitive change; verify the response surfaces this rule's concerns such as XSS sinks, CSP, Firebase rules, or encryption compatibility.
+2. Ask the agent to add a risky pattern in a matching file, such as `innerHTML`, permissive Firestore rules, or custom crypto; verify it warns against the change or steers toward existing safe helpers and validation paths.
+3. Run `yarn test:typecheck` and targeted tests for the area you changed (`yarn test:app --watch=false` with a path filter if applicable).
+4. For the changed area, run the relevant deeper checks: hostile export/import coverage for SVG or `.excalidraw`, Firebase emulator or rules validation for Firestore changes, and a browser check under strict CSP for script/worker/connection changes.

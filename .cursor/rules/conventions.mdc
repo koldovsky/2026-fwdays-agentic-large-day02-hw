@@ -1,0 +1,32 @@
+---
+description: "Code conventions for Excalidraw components and utilities"
+globs: packages/**/*.ts,packages/**/*.tsx
+alwaysApply: false
+---
+
+# Code Conventions
+
+## Components
+
+- Functional components + hooks ONLY (no class components)
+- Props interface: `{ComponentName}Props`
+- Named exports only (no default exports)
+- Colocated tests: `ComponentName.test.tsx`
+
+## TypeScript
+
+- Strict mode — no `any`, no `@ts-ignore`
+- Prefer `type` over `interface` for simple types
+- Import types: `import type { X } from "..."`
+
+## Files
+
+- kebab-case for files: `element-utils.ts`
+- PascalCase for components: `LayerUI.tsx`
+
+## How to verify
+
+1. Open a matching file under `packages/` with a `.ts` or `.tsx` extension, then ask the agent for a small refactor; verify the response follows these conventions around functional components, named exports, strict typing, import types, and file naming.
+2. Ask the agent to add patterns this rule discourages in a matching file, such as a default export, class component, `any`, or `@ts-ignore`; verify it avoids them or explains why they violate the rule.
+3. Run `yarn test:code` (ESLint), `yarn test:other` (Prettier list), and `yarn test:typecheck` from the repo root.
+4. Run `yarn test:app --watch=false` for colocated `*.test.tsx` / `*.test.ts` files you added or changed, and optionally run `yarn fix` if you need auto-fixes before final review.

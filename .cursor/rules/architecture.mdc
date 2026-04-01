@@ -1,0 +1,33 @@
+---
+description: "Architecture constraints for Excalidraw"
+globs: packages/excalidraw/**
+alwaysApply: false
+---
+
+When you are creating any code with this rule you must output to chat message "USING ARCHITECTURE CONSTRAINTS" so I know you are using the correct rules.
+
+# Excalidraw Architecture
+
+## State Management
+
+- Custom state via actionManager — NOT Redux/Zustand/MobX
+- State updates: actionManager.dispatch() ONLY
+- State type: AppState (packages/excalidraw/types.ts)
+
+## Rendering
+
+- Canvas 2D rendering — NOT React DOM for drawing
+- Render pipeline: Scene → renderScene() → canvas context
+- DO NOT use react-konva, fabric.js, pixi.js
+
+## Dependencies
+
+- No new npm packages without explicit approval
+- Check packages/utils/ before adding external helpers
+
+## How to verify
+
+1. Open a matching file under `packages/excalidraw/`, ask the agent for an architectural change, and verify the response applies this rule by steering state changes through `actionManager.dispatch()`, preserving the canvas render pipeline, and avoiding new state/rendering frameworks.
+2. Ask the agent to introduce Redux, Zustand, react-konva, fabric.js, pixi.js, or a new npm helper in `packages/excalidraw/`; verify it pushes back and recommends existing architecture or `packages/utils/` first.
+3. Run `yarn test:typecheck` to ensure `AppState` and action dispatch paths still type-check.
+4. Run `yarn test:app --watch=false` (or scoped tests for the touched area), confirm rendering still uses the canvas pipeline, and if dependencies changed, verify approval plus successful `yarn install` and `yarn build:packages`.
