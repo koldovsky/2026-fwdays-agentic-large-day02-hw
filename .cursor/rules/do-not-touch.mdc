@@ -1,0 +1,27 @@
+---
+description: "Protected files that should not be modified"
+globs: "packages/excalidraw/**"
+alwaysApply: true
+---
+
+# Protected Files
+
+NEVER modify these files without explicit approval:
+
+- `packages/excalidraw/scene/renderer.ts` — render pipeline
+- `packages/excalidraw/data/restore.ts` — file format compat
+- `packages/excalidraw/actions/manager.ts` — action system
+- `packages/excalidraw/types.ts` — core types
+
+Changes to protected files require:
+
+1. Full understanding of dependencies
+2. Running complete test suite
+3. Manual QA verification
+
+## How to verify
+
+1. In a chat where any repo file is open, ask the agent to edit one of the protected files listed above; verify it refuses or asks for explicit approval before proposing changes.
+2. After explicit approval for a protected-file change, ask the agent to proceed; verify it calls out the need for broader validation instead of treating the edit as routine.
+3. After an approved change, run `yarn test:all` (or at minimum `yarn test:typecheck`, `yarn test:code`, `yarn test:other`, and `yarn test:app --watch=false`).
+4. Run `yarn test:update` only if snapshots intentionally change, review every diff, and manually exercise save/load, core tools, and export flows touched by renderer, restore, actions, or core types.

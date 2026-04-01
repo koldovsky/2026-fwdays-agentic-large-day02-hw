@@ -1,0 +1,27 @@
+---
+description: "excalidraw-app runtime/config — Vite, env, Firebase, collaboration, and deploy surface"
+globs: excalidraw-app/**/*.{ts}, excalidraw-app/**/*.{tsx}
+alwaysApply: false
+---
+
+# excalidraw-app module
+
+## Context
+
+`excalidraw-app/` is the production web app (excalidraw.com) built with Vite. It wires `@excalidraw/excalidraw` to hosting, analytics, PWA, Firebase, and collaboration. The app loads `VITE_APP_*` variables from repo-root `.env*` files via `excalidraw-app/vite.config.mts`, so changes here can affect deployment headers, env injection, and runtime behavior separate from the reusable library.
+
+## Rule
+
+- Use `import.meta.env` / `VITE_APP_*` variables for configuration; DO NOT hardcode production URLs, API keys, or Sentry DSNs in source. Keep them in repo-root `.env*` files and keep typings in `excalidraw-app/vite-env.d.ts` in sync.
+- Firebase and remote services: initialize only in app code paths that match `firebase-project/` security rules; DO NOT add new Firestore paths without updating rules.
+- Collaboration WebSocket or server URLs must follow existing env names and usage in `excalidraw-app/vite-env.d.ts` and app code; avoid embedding secrets in the client bundle.
+- `vercel.json`, `index.html`, and `excalidraw-app/vite.config.mts` changes can affect CSP, headers, PWA caching, and asset loading; coordinate with `.cursor/rules/security.mdc` when adding scripts, workers, or cross-origin fetches.
+- Prefer importing from `@excalidraw/excalidraw` for editor behavior; keep app-only UI and data sync in `excalidraw-app/` — DO NOT duplicate core editor logic that belongs in `packages/excalidraw/`.
+- Prefer repo-root scripts (`yarn start`, `yarn build`, `yarn build:app`) or the matching `yarn --cwd ./excalidraw-app ...` package scripts. AVOID one-off bundlers for this package.
+
+## How to verify
+
+1. Open a matching file under `excalidraw-app/` such as `excalidraw-app/index.tsx` or `excalidraw-app/vite.config.mts`, then ask the agent to make an app-config change; verify the response follows this rule by preferring `VITE_APP_*` / `import.meta.env`, app/package scripts, and app-vs-library separation.
+2. Ask the agent to add a new app URL or service config in a matching file; verify it does not hardcode production values and instead points to env usage and `excalidraw-app/vite-env.d.ts`.
+3. After a real config or dependency change, run `yarn test:typecheck`, `yarn test:code`, and `yarn build:app` from the repo root.
+4. Smoke-test locally with `yarn start`, verifying env-driven features relevant to the change (for example collab, Firebase, or PWA behavior) and checking CSP/header-sensitive changes in a production-like build when applicable.
