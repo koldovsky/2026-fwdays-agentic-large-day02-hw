@@ -1,0 +1,26 @@
+---
+description: "Protected files that should not be modified"
+globs: "packages/excalidraw/**"
+alwaysApply: true
+---
+
+# Protected Files
+
+NEVER modify these files without explicit approval:
+
+- `packages/excalidraw/scene/renderer.ts` — render pipeline
+- `packages/excalidraw/data/restore.ts` — file format compat
+- `packages/excalidraw/actions/manager.ts` — action system
+- `packages/excalidraw/types.ts` — core types
+
+Changes to protected files require:
+
+1. Full understanding of dependencies
+2. Running complete test suite
+3. Manual QA verification
+
+## How to verify
+
+- **Scope**: In diffs and PRs, confirm none of the listed paths were edited without explicit maintainer approval.
+- **If a protected file did change**: `yarn test:all` from repo root; run through import/export, collaboration, and core drawing flows in manual QA.
+- **Regression signal**: Snapshot and integration tests that cover scene restore, actions, and rendering should pass with no unexplained snapshot churn.

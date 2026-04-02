@@ -1,0 +1,35 @@
+---
+description: Rules for managing and rendering Excalidraw elements
+globs: src/element/**/*.ts,src/element/**/*.tsx,src/scene/**/*.ts
+alwaysApply: false
+---
+
+# Elements and scene (Excalidraw)
+
+Treat **`ExcalidrawElement` instances as logically immutable** at call sites: **do not assign directly** to `element.x`, `element.points`, etc. Prefer **`{ ...element, ...updates }`**, **`newElementWith`**, or **approved scene / API helpers** (`mutateElement`, `Scene.mutateElement`, imperative API) so updates stay consistent with the rest of the engine.
+
+## Collaboration fields
+
+Whenever an element change must sync (multiplayer / persistence), **`version` must increase** and **`versionNonce` must change** (new random), with **`updated`** refreshed. **Do not** apply partial patches without going through paths that bump these fields — the sanctioned updaters above already do; if you hand-build an element object, set all three explicitly and consistently.
+
+## Canvas render-loop performance
+
+Inside **hot paths** (per-frame or per-element **canvas rendering**, iteration over many elements):
+
+- **Avoid** allocating **new objects or arrays** (no fresh `{}`, `[]`, `.map`/`filter`/`slice` for data that could be reused, precomputed, or passed in).
+- **Never** call **`setState`**, **context updates**, or other **React re-render triggers** from the render loop — keep drawing side-effect free aside from writing to the canvas (or use batched, explicit hooks outside the loop).
+
+```ts
+// ❌ BAD — ad-hoc mutation, no version bump
+element.width = 100;
+
+// ✅ GOOD — immutable copy or helper that bumps version/versionNonce
+const next = newElementWith(element, { width: 100 });
+```
+
+## How to verify
+
+- **Immutability / versioning**: Search edits for direct `element.` assignments outside sanctioned helpers; after updates, `version` increases and `versionNonce` changes when collaboration-relevant (helpers like `newElementWith` / `mutateElement` enforce this).
+- **Render loop**: In canvas/render paths, avoid new closures allocating arrays/objects per element per frame; no `setState` or context updates inside the draw loop.
+- **Automated**: `yarn test:typecheck`; run scene/collab-related tests (`yarn test:app --watch=false` with a filter if available) for element or scene changes.
+- **Manual**: Multiplayer or reload scenarios still converge; no “stale element” or missing sync after edits.

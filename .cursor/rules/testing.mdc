@@ -1,0 +1,46 @@
+---
+description: "How to run and verify tests in this monorepo (Vitest, typecheck, lint, snapshots)"
+alwaysApply: true
+---
+
+# Testing
+
+Run commands from the **repository root** with **Yarn** (`yarn@1`).
+
+## Before committing
+
+1. `yarn test:typecheck` — TypeScript must pass (`tsc` at root).
+2. `yarn test:update` — Vitest with `--update --watch=false` (updates snapshots when output changed on purpose).
+3. If ESLint/Prettier fail in CI-style checks, run `yarn fix` and re-run checks.
+
+`yarn test:all` runs the full gate: typecheck, ESLint (`test:code`), Prettier list-different (`test:other`), then Vitest once without watch (`test:app --watch=false`). Use it when you want CI parity.
+
+## During development
+
+- `yarn test` or `yarn test:app` — Vitest (default watch behavior).
+- `yarn test:app --watch=false` — single run without watch.
+- `yarn test:coverage` / `yarn test:ui` — coverage or UI when needed.
+
+Config lives at `vitest.config.mts`; workspaces include `packages/*`, `excalidraw-app`, `examples/*`.
+
+## Tests next to code
+
+Colocate tests as `ComponentName.test.tsx` (or matching pattern) beside the module under test — see `.cursor/rules/conventions.mdc`.
+
+## Snapshots
+
+`yarn test:update` rewrites snapshots. Only commit updates when the new output is **correct and intentional**; review snapshot diffs like any other code change.
+
+```text
+# ❌ BAD: commit after only running Vitest in watch mode, skipping typecheck
+yarn test --watch
+
+# ✅ GOOD: typecheck + snapshot refresh before commit (matches AGENTS.md)
+yarn test:typecheck && yarn test:update
+```
+
+## How to verify
+
+- **Pre-commit bar**: `yarn test:typecheck` exits 0; `yarn test:update` exits 0; review snapshot diffs before staging.
+- **CI parity**: `yarn test:all` exits 0 (typecheck, ESLint, Prettier, Vitest single run).
+- **Spot-check**: Re-run `yarn test:app --watch=false` after fixes; use `yarn test:coverage` only when you need coverage confirmation.
