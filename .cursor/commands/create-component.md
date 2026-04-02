@@ -27,3 +27,17 @@ Use the **exact** file names the user gave; if they did not name the component, 
 - Add a **colocated test** only if the user asks (`MyWidget.test.tsx`).
 
 Do not leave TODOs for required structure (props interface, SCSS file, export shape) unless the user explicitly wants a stub.
+
+### Usage Examples
+
+Use this command from the Cursor chat by mentioning the command and a short product description. The assistant should follow **Rules** and **Output** above.
+
+1. **Example 1 (regular SCSS):**  
+   `@create-component Create a standard Button component`  
+   → Expect **`Button.tsx`** + **`Button.scss`** with `import "./Button.scss";` and global class names.
+
+2. **Example 2 (CSS modules):**  
+   `@create-component Create a UserProfile card component, please use CSS modules`  
+   → Expect **`UserProfileCard.tsx`** + **`UserProfileCard.module.scss`** with `import styles from "./UserProfileCard.module.scss";` and module-scoped classes.
+
+Adjust the component name and feature wording as needed; for modules, include an explicit phrase such as **“use CSS modules”** so styling mode is unambiguous.

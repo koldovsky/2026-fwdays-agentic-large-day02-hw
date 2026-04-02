@@ -24,9 +24,29 @@ alwaysApply: false
 - kebab-case for files: `element-utils.ts`
 - PascalCase for components: `LayerUI.tsx`
 
+## Excalidraw-specific (`packages/excalidraw`)
+
+### Elements & immutability
+
+- Update element data **immutably**: use **`newElementWith(element, { …partial })`** from **`@excalidraw/element`** (handles **`version`**, **`versionNonce`**, **`updated`**). Example: `import { newElementWith } from "@excalidraw/element";` then `const next = newElementWith(el, { strokeWidth: 2 });`
+- Type elements with **`import type { ExcalidrawElement } from "@excalidraw/element/types"`** (or narrower element types / **`ElementsMap`** from the same module when needed). Do not mutate a scene-backed element in place and assume collaborators or React will notice.
+
+### Action manager & UI / editor state
+
+- Run user-facing editor changes through the action system: **`actionManager.executeAction(someAction)`** — **`ActionManager` has no `dispatch()`**. In components under the main app tree, obtain the manager with **`useExcalidrawActionManager()`** from **`components/App`** (adjust the relative import depth from your file). Example: `actionManager.executeAction(actionToggleTheme);` (see `packages/excalidraw/components/main-menu/DefaultItems.tsx`).
+- Register new behavior as **`Action`** definitions under **`actions/`** when adding commands, not ad-hoc global stores for core editor state (see **`.cursor/rules/architecture.mdc`**).
+
+### Types: `AppState` vs `ExcalidrawElement`
+
+- Editor chrome / session state: **`import type { AppState } from "../types"`** or **`../../types`** etc., depending on path under **`packages/excalidraw`** — canonical definitions live in **`packages/excalidraw/types.ts`**. Related: **`UIAppState`**, **`AppClassProperties`** from the same module when a component only needs a slice.
+- Fresh defaults: **`import { getDefaultAppState } from "../appState"`** (again, fix relative depth). Use **`AppState`** for full-app snapshots; use **`ExcalidrawElement`** (from **`@excalidraw/element/types`**) for canvas elements.
+
 ## How to verify
 
 - **Types**: `yarn test:typecheck` passes for edited packages.
 - **Lint/style**: `yarn test:code` (or `yarn fix` then re-run) passes.
 - **Components**: Grep the changed module for `class ` (class components) and `export default` — both should be absent in new code unless matching an existing exception.
 - **Tests**: A colocated `*.test.ts(x)` exists or was updated for non-trivial behavior; `yarn test:app --watch=false` covers the touched files.
+- **Excalidraw elements**: For non-trivial element changes, confirm **`newElementWith`** (or another approved pipeline) appears; types use **`@excalidraw/element/types`** where appropriate.
+- **Excalidraw actions**: Confirm **`executeAction(`** for editor updates, not **`actionManager.dispatch`**; **`useExcalidrawActionManager`** usage should match nearby components.
+- **Excalidraw app types**: Confirm **`AppState` / `UIAppState`** imports resolve to **`packages/excalidraw/types.ts`** (relative path), not duplicated ad-hoc shapes.
