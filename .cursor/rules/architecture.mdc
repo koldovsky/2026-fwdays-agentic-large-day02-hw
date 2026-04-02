@@ -6,6 +6,8 @@ alwaysApply: false
 
 # Excalidraw Architecture
 
+For repository-wide onboarding (structure, tech stack, Cursor `.cursor/` layout), see **`AGENTS.md`** at the repo root.
+
 ## State Management
 
 - Custom state via actionManager — NOT Redux/Zustand/MobX
