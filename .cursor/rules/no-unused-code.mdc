@@ -1,0 +1,28 @@
+---
+description: "No dead code — remove unused vars, imports, functions, and commented-out blocks"
+alwaysApply: true
+---
+
+# No Unused Code
+
+Keep only actively used, relevant code. Prefer **deletion** over keeping unused or commented-out code; use git history instead of commenting things out.
+
+## Requirements
+
+1. **Unused variables** — Do not declare or keep assignments that are never read. No placeholder variables unless explicitly required.
+2. **Unused imports** — Remove imports not referenced in the file. Do not keep imports for “maybe later.”
+3. **Unused functions / components / hooks** — Remove if unused. If uncertain, search the repo for references before removing.
+4. **Commented-out code** — Do not leave blocks of commented-out implementation. Remove legacy or experimental code. Keep only comments that **explain** behavior (not disabled code).
+5. **Dead paths** — Remove unreachable code (e.g. after `return` / `throw`) and branches that never run.
+6. **Redundant definitions** — Remove unused constants, enums, interfaces, and types.
+
+## Practices
+
+- Minimal, intentional diffs; align with ESLint (`no-unused-vars`, unused-import rules) and project `yarn fix` when appropriate.
+- After removals: typecheck, lint, build/tests as the task warrants — and review the diff so nothing indirectly required (side effects, re-exports) was removed.
+
+## Quick verification
+
+- Linter / IDE: zero unused-var or unused-import issues.
+- `yarn test:typecheck` (and full test/build when changes are non-trivial).
+- Ripgrep for symbols before deleting exports that might be used outside the obvious call sites.

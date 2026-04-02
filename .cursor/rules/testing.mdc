@@ -1,0 +1,41 @@
+---
+description: Vitest and Testing Library conventions for this monorepo
+globs: "**/*.test.ts,**/*.test.tsx"
+alwaysApply: false
+---
+
+# Testing
+
+## Stack
+
+- **Vitest** with **jsdom**, `globals: true`, shared setup in `setupTests.ts` (see `vitest.config.mts`).
+- React/component tests: **@testing-library/react** (`render`, `fireEvent`, `act`, queries). Match patterns in nearby tests in the same package.
+
+## Where tests live
+
+- **Colocate** with the unit under test when practical: `MyComponent.test.tsx` next to `MyComponent.tsx` (see `conventions.mdc`).
+- Package-level suites also use `packages/<pkg>/tests/**` or `**/__tests__/**`; keep naming `*.test.ts(x)`.
+
+## Excalidraw editor / integration tests
+
+- Prefer existing helpers instead of reinventing setup: e.g. `packages/excalidraw/tests/helpers/api`, `.../helpers/ui`, `tests/test-utils` (`render`, `GlobalTestState`, etc.). Copy the style of the closest existing test in `packages/excalidraw/tests/`.
+
+## Commands (run from repo root)
+
+| Command | Use |
+|--------|-----|
+| `yarn test` | Vitest in watch mode (default dev loop) |
+| `yarn test:app --watch=false` | Single non-watch run |
+| `yarn test:update` | Update snapshots + full run (`vitest --update --watch=false`) — use only when snapshot output is intentionally changed; review diffs |
+| `yarn test:typecheck` | `tsc` — run after non-trivial code or test changes |
+| `yarn test:all` | CI-style: typecheck + eslint + prettier + app tests |
+
+## Quality
+
+- Same TypeScript bar as production code where feasible: no `any`, no `@ts-ignore` (the repo config may already use an exception in `vitest.config.mts` — do not spread that pattern into new tests).
+- Use `vi` from `vitest` for mocks/spies; avoid leaving focused `.only` / disabled suites committed.
+- Snapshot changes must be **intentional** and reviewed like any other diff.
+
+## After behavior changes
+
+- If you change user-visible behavior or rendering, update or add tests and run `yarn test:typecheck` plus the relevant `yarn test:app` run (or `yarn test:update` only when snapshots are the contract and you accept the new output).

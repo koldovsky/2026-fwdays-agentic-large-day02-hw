@@ -354,6 +354,8 @@ export {
 export { WelcomeScreen };
 export { LiveCollaborationTrigger };
 export { Stats } from "./components/Stats";
+export { ElementPropertiesPanel } from "./components/ElementPropertiesPanel";
+export type { ElementPropertiesPanelProps } from "./components/ElementPropertiesPanel";
 
 export { DefaultSidebar } from "./components/DefaultSidebar";
 export { TTDDialog } from "./components/TTDDialog/TTDDialog";

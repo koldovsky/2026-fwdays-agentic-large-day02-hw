@@ -1,0 +1,35 @@
+---
+description: Require explicit in-chat confirmation before any destructive file or folder change
+alwaysApply: true
+---
+
+# Destructive actions — confirmation required
+
+The agent must **not** delete, remove, replace, truncate, or otherwise **irreversibly modify** any file or folder without **explicit user confirmation in the current chat**.
+
+## What counts as destructive
+
+Includes (non-exhaustive): deleting files or directories; emptying or overwriting files; mass renames that remove originals; `git clean`, `git reset --hard`, or similar that discards work; replacing a file’s entire contents when the user only asked for a small edit unless they clearly asked for a full replace.
+
+## Before any destructive step
+
+1. **Pause** — do not run the destructive tool or command yet.
+2. **Prefer non-destructive options first** — e.g. rename to `.bak`, move to trash folder, comment out, git stash, or ask the user to do the action locally.
+3. **Print the exact list** of affected paths using this line format (one per item):
+
+   `- [ACTION] path/to/file-or-folder`
+
+   Where `ACTION` is a short verb in ALL CAPS (e.g. `DELETE`, `REMOVE`, `OVERWRITE`, `REPLACE`, `TRUNCATE`) and the path is the **full project-relative or absolute path** as used in the workspace.
+
+4. **State the reason** in plain language (why this change is needed).
+
+## Confirmation — strict
+
+- **Allowed**: Clear, explicit permission that names the action and scope, e.g. “Yes, delete `packages/foo/old.ts`”, “Confirm DELETE for the paths you listed”, “I approve removing the `legacy/` folder.”
+- **Not allowed**: Vague replies such as “ok”, “sure”, “continue”, “go ahead”, “yes” (without tying to the listed paths/actions), thumbs-up-only, or approval that could mean something else.
+
+If the user’s reply is ambiguous, **stop** and ask again with the same numbered list until confirmation is explicit.
+
+## Verification (self-check)
+
+Before executing anything destructive: paused; user saw `- [ACTION] path` for every affected item; reason given; non-destructive options offered when reasonable; confirmation matches the listed paths/actions; vague approval was not treated as permission.
