@@ -1,0 +1,50 @@
+---
+description: Security guidelines and data sanitization for Excalidraw-related code
+globs: src/**/*.ts,src/**/*.tsx,api/**/*.ts
+alwaysApply: false
+---
+
+# Security (Excalidraw codebase)
+
+Act as a **security expert**: treat all external and cross-origin input as untrusted until validated and sanitized.
+
+## XSS and HTML injection
+
+- **Never** use `dangerouslySetInnerHTML` unless the string was **sanitized with DOMPurify** (configured for the allowed tags/attributes only). Prefer plain text, React children, or safe rendering paths instead.
+- Sanitize **SVG**, **clipboard** payloads, and **pasted HTML** before inserting into the DOM or storing for later render. Do not assume Excalidraw or browser clipboard data is benign.
+
+## JSON and `.excalidraw` / collaboration data
+
+- Use **`JSON.parse` only on trusted or already-validated input**. For file imports, share links, and collaboration payloads:
+  - Parse into a **narrow type** after **schema validation** (shape, types, allowed keys) — do not trust key sets blindly.
+  - **Prevent prototype pollution**: reject keys `__proto__`, `constructor`, and `prototype` at any depth when merging or walking objects; avoid deep-merge utilities that allow `__proto__` / `constructor` assignment; prefer `Object.create(null)` for string-key maps when appropriate.
+  - Do not pass parsed objects into `Object.assign` onto `{}` without filtering dangerous keys.
+
+## WebSockets
+
+- **Never trust WebSocket messages** without **explicit validation** (schema, version, allowed ops, size limits). Reject malformed or oversized payloads. Do not execute message content, use it as HTML, or merge it into app state without checks.
+
+## Examples
+
+```tsx
+// ❌ BAD — raw HTML/SVG
+<div dangerouslySetInnerHTML={{ __html: userOrClipboardSvg }} />
+
+// ✅ GOOD — sanitize first, tight allowlist
+import DOMPurify from "dompurify";
+const clean = DOMPurify.sanitize(userOrClipboardSvg, { USE_PROFILES: { svg: true } });
+<div dangerouslySetInnerHTML={{ __html: clean }} />
+```
+
+```ts
+// ❌ BAD — deep merge user JSON into existing object
+// ✅ GOOD — validate schema, strip dangerous keys, then assign known fields only
+```
+
+## How to verify
+
+- **XSS**: Search the change for `dangerouslySetInnerHTML`; every use must be preceded by DOMPurify (or an approved equivalent) with a documented allowlist.
+- **Input paths**: Trace file import, paste, clipboard, and socket handlers — confirm validation runs before `JSON.parse` results touch state or the DOM.
+- **Prototype pollution**: Review merges/`Object.assign`/recursive walks; dangerous keys (`__proto__`, `constructor`, `prototype`) must be rejected or never merged from user data.
+- **Sockets**: Fuzz or unit-test malformed messages; confirm oversized or unknown-type messages are dropped without state updates or HTML injection.
+- **Automated**: `yarn test:typecheck` and tests covering import/restore or collaboration for touched code.
