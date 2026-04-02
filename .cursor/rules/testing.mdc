@@ -1,0 +1,340 @@
+---
+description: "Testing standards and practices for Excalidraw components and utilities"
+globs: packages/**/*.test.ts,packages/**/*.test.tsx
+alwaysApply: false
+---
+
+# Testing Standards
+
+## Test File Structure
+
+- **Location**: Colocated with source file (e.g., `Button.test.tsx` next to `Button.tsx`)
+  - Example: `packages/excalidraw/components/Button/Button.tsx` → `packages/excalidraw/components/Button/Button.test.tsx`
+  - Example: `packages/excalidraw/utils/element-utils.ts` → `packages/excalidraw/utils/element-utils.test.ts`
+- **Naming**: `{FileName}.test.ts` or `{FileName}.test.tsx`
+- **Framework**: Vitest with React Testing Library for components
+- **Organization**: Group related tests with `describe` blocks
+
+## Writing Tests
+
+### Basic Test Structure (Component Tests)
+
+For Excalidraw components, use the custom `render` from `packages/excalidraw/tests/test-utils.ts`:
+
+```typescript
+import React from 'react';
+import { describe, it, expect, beforeEach } from 'vitest';
+import { render, fireEvent, getByTestId, waitFor } from '../../tests/test-utils';
+import { Excalidraw } from '../../index';
+
+describe('DropdownMenu', () => {
+  beforeEach(async () => {
+    localStorage.clear();
+  });
+
+  it('should open menu when triggered', async () => {
+    const { container } = await render(<Excalidraw />);
+    
+    expect(window.h.state.openMenu).toBe(null);
+    fireEvent.click(getByTestId(container, 'main-menu-trigger'));
+    expect(window.h.state.openMenu).toBe('canvas');
+  });
+});
+```
+
+### Utility/Function Tests
+
+```typescript
+import { describe, it, expect } from 'vitest';
+import { calculateDistance } from './geometry-utils';
+
+describe('calculateDistance', () => {
+  it('should calculate correct distance between points', () => {
+    const result = calculateDistance({ x: 0, y: 0 }, { x: 3, y: 4 });
+    expect(result).toBe(5);
+  });
+
+  it('should handle identical points', () => {
+    const result = calculateDistance({ x: 5, y: 5 }, { x: 5, y: 5 });
+    expect(result).toBe(0);
+  });
+});
+```
+
+### Integration Tests with ExcalidrawTestUtils
+
+For testing with Excalidraw's global state and canvas, use helpers from `test-utils.ts`:
+
+```typescript
+import React from 'react';
+import { vi } from 'vitest';
+import { Excalidraw } from '../index';
+import { Pointer } from './helpers/ui';
+import { render, act } from './test-utils';
+
+describe('Tool Activation', () => {
+  let excalidrawAPI: ExcalidrawImperativeAPI;
+  const mouse = new Pointer('mouse');
+
+  beforeEach(async () => {
+    const excalidrawAPIPromise = resolvablePromise<ExcalidrawImperativeAPI>();
+    await render(
+      <Excalidraw
+        onExcalidrawAPI={(api) => excalidrawAPIPromise.resolve(api as any)}
+      />,
+    );
+    excalidrawAPI = await excalidrawAPIPromise;
+  });
+
+  it('should set active tool via API', async () => {
+    const h = window.h;
+    expect(h.state.activeTool.type).toBe('selection');
+    
+    act(() => {
+      excalidrawAPI.setActiveTool({ type: 'rectangle' });
+    });
+    
+    expect(h.state.activeTool.type).toBe('rectangle');
+    
+    // Simulate user interaction
+    mouse.down(10, 10);
+    mouse.up(20, 20);
+    
+    expect(h.state.activeTool.type).toBe('selection');
+  });
+});
+```
+
+### Key Test-Utils from packages/excalidraw/tests/
+
+- **`render()`** — renders Excalidraw with canvas and GlobalTestState setup (from `test-utils.ts`)
+- **`Pointer`** — simulates mouse/pointer interactions (down, up, move, etc.) (from `helpers/ui.ts`)
+- **`UI`** — helpers for clicking elements, keyboard input (from `helpers/ui.ts`)
+- **`assertElements()`** — validates element state with less fragile comparisons (from `test-utils.ts`)
+- **`GlobalTestState.canvas`** / **`.interactiveCanvas`** — access rendered canvases (from `test-utils.ts`)
+- **`window.h`** — global Excalidraw instance (state, app, elements)
+
+## Test Naming
+
+- Describe **what** the component/function does: `should render with correct props`
+- Avoid implementation details in names: `should call setState` (bad) → `should update value` (good)
+- Use clear, business-domain language
+
+## Mocking & Setup
+
+### Excalidraw-Specific Setup
+
+```typescript
+import React from 'react';
+import { vi } from 'vitest';
+import { render, unmountComponent } from '../../tests/test-utils';
+
+describe('MyFeature', () => {
+  beforeEach(async () => {
+    // Clean up previous test's canvas and state
+    unmountComponent();
+    localStorage.clear();
+    vi.clearAllMocks();
+  });
+
+  it('should work with mocked canvas context', async () => {
+    const mockFillRect = vi.fn();
+    
+    // Spy on HTMLCanvasElement.prototype.getContext with typed mock
+    const getContextSpy = vi.spyOn(HTMLCanvasElement.prototype, 'getContext')
+      .mockImplementation((contextId: string): CanvasRenderingContext2D | null => {
+        if (contextId === '2d') {
+          // Return mocked 2D context with custom fillRect for testing
+          return {
+            fillRect: mockFillRect,
+          } as CanvasRenderingContext2D;
+        }
+        return null;
+      });
+
+    await render(<Excalidraw />);
+    
+    // Your test assertions here
+    expect(mockFillRect).toHaveBeenCalled();
+    
+    // Restore original implementation
+    getContextSpy.mockRestore();
+  });
+});
+```
+
+### General Mocking Best Practices
+
+```typescript
+// ✅ GOOD - Mock external dependencies
+import { vi } from 'vitest';
+
+const mockFetch = vi.fn().mockResolvedValue({ data: [] });
+
+// ✅ GOOD - Use beforeEach for common setup and cleanup
+beforeEach(() => {
+  vi.clearAllMocks();
+  mockFetch.mockClear();
+});
+
+// ❌ BAD - Test pollution across test files
+// Don't rely on side effects or global state changes between tests
+```
+
+## Snapshot Testing
+
+```typescript
+// ✅ GOOD - Use snapshots for complex UI structures sparingly
+it('should render complex component correctly', () => {
+  const { container } = render(<ComplexComponent />);
+  expect(container).toMatchSnapshot();
+});
+
+// ❌ BAD - Overusing snapshots (hard to review, fragile)
+// Don't snapshot trivial output or constantly failing snapshots
+```
+
+## Excalidraw-Specific Testing Patterns
+
+### Testing Element State
+
+```typescript
+import { assertElements, assertSelectedElements } from '../../tests/test-utils';
+
+describe('Element Manipulation', () => {
+  it('should create and select rectangle element', async () => {
+    const h = window.h;
+    const { container } = await render(<Excalidraw />);
+    
+    // Create and select element
+    // ... interaction code ...
+    
+    // Validate selected elements
+    assertSelectedElements(expectedElement.id);
+    
+    // Validate element properties
+    assertElements(h.app.getSceneElements(), [
+      {
+        type: 'rectangle',
+        width: 200,
+        height: 100,
+        selected: true,
+      },
+    ]);
+  });
+});
+```
+
+### Testing with Local Storage State
+
+```typescript
+import { render } from '../../tests/test-utils';
+
+it('should restore elements from localStorage', async () => {
+  const { container } = await render(<Excalidraw />, {
+    localStorageData: {
+      elements: [/* element objects */],
+      appState: { viewBackgroundColor: '#ffffff' },
+    },
+  });
+  
+  expect(window.h.state.viewBackgroundColor).toBe('#ffffff');
+  expect(window.h.app.getSceneElements()).toHaveLength(1);
+});
+```
+
+## Running Tests
+
+```bash
+# Run all tests
+yarn test:update
+
+# Run tests in watch mode
+yarn test
+
+# Run tests for specific file
+yarn test Button.test.tsx
+
+# Run tests with coverage
+yarn test:coverage
+
+# Run tests for Excalidraw package only
+yarn test:app packages/excalidraw/tests/tool.test.tsx
+```
+
+## Coverage Goals
+
+- **Minimum**: 70% line coverage
+- **Target**: 80%+ for critical paths (utils, hooks)
+- **Focus**: Test important business logic, not boilerplate
+
+---
+
+## How to Verify
+
+### Code Review Checklist
+
+- [ ] **Test file exists**: Source file has corresponding `.test.ts` or `.test.tsx` in same directory
+- [ ] **Descriptive test names**: Tests describe behavior, not implementation (e.g., "should open menu when triggered" not "should set openMenu state")
+- [ ] **No implementation testing**: Tests focus on user interactions and outcomes, not internal details
+- [ ] **Async handling correct**: `async/await` used properly; component tests use `await render()`
+- [ ] **Uses correct test-utils**: Component integration tests import from `packages/excalidraw/tests/test-utils`
+- [ ] **Cleanup performed**: Component tests call `unmountComponent()` and `localStorage.clear()` in `beforeEach`
+- [ ] **GlobalState accessed correctly**: Integration tests use `window.h` for state, `window.h.app` for app methods
+- [ ] **Canvas interactions use Pointer**: Mouse/pointer interactions use `Pointer` helper from `test-utils`
+- [ ] **Element assertions use helpers**: Complex element validation uses `assertElements()` or `assertSelectedElements()`
+- [ ] **No hardcoded timeouts**: Avoid `setTimeout` in tests, use `waitFor()` or async helpers
+- [ ] **Assertions are specific**: Use exact matchers (not `toBeTruthy()`), avoid generic checks
+- [ ] **No snapshot bloat**: Snapshots are reviewed, kept minimal, and only used for complex structures
+
+### Automated Checks
+
+```bash
+# Verify test files are colocated with source
+ls packages/excalidraw/components/*.test.tsx | head -10
+
+# Find missing imports from test-utils in integration tests
+rg "import.*from.*test-utils" packages/excalidraw/tests/*.test.tsx
+
+# Verify integration tests use render from test-utils, not React Testing Library's render
+rg "from '@testing-library/react'" packages/excalidraw/tests/*.test.tsx
+
+# Check for proper cleanup in beforeEach
+rg "beforeEach.*\{" packages/excalidraw/tests/ -A3 | grep -E "(unmountComponent|localStorage.clear)"
+
+# Find tests accessing window.h (state access pattern)
+rg "window\.h\.(state|app)" packages/excalidraw/tests/ | head -10
+
+# Verify Pointer usage for mouse interactions
+rg "new Pointer\(" packages/excalidraw/tests/ | head -5
+
+# Find tests with implementation detail assertions
+rg "it\('should.*setState|it\('should.*call.*Fn" packages/excalidraw --type tsx
+```
+
+### Manual Testing Process
+
+1. **Run test suite**: `yarn test:update` — verify all tests pass
+2. **Check coverage**: `yarn test:coverage` — ensure critical paths covered
+3. **Review test names**: Each test should clearly state what it does (behavior-focused, not implementation)
+4. **Verify async patterns**: 
+   - Component tests use `await render(<Excalidraw />)`
+   - Integration tests use `window.h` to access state after render completes
+   - Pointer interactions don't need `await`
+5. **Inspect setup/teardown**: 
+   - `beforeEach()` calls `unmountComponent()` and `localStorage.clear()`
+   - No test state leaks to next test
+6. **Validate test-utils usage**: 
+   - Uses `render` from `packages/excalidraw/tests/test-utils`
+   - Uses `Pointer`, `UI`, `assertElements` for interactions and assertions
+7. **No test interdependence**: Tests should run in any order with `yarn test -- --shuffle`
+8. **Canvas rendering**: For canvas-related tests, verify `GlobalTestState.canvas` is accessible
+
+### Testing Scenarios
+
+- [ ] Happy path: Component/function works with valid inputs
+- [ ] Edge cases: Null, undefined, empty values, boundary conditions
+- [ ] Error handling: Invalid inputs throw or handle gracefully
+- [ ] User interactions: Click, type, focus events trigger correct behavior
+- [ ] State changes: Component updates correctly when props/state change
+- [ ] Accessibility: Component is keyboard navigable and screen-reader friendly
