@@ -1,0 +1,36 @@
+---
+description: Architecture constraints for Excalidraw
+globs: packages/excalidraw/**
+alwaysApply: false
+---
+
+# Excalidraw Architecture
+
+## State Management
+
+- Custom state via actionManager — NOT Redux/Zustand/MobX
+- State updates: actionManager.dispatch() ONLY
+- State type: AppState (packages/excalidraw/types.ts)
+
+## Rendering
+
+- Canvas 2D rendering — NOT React DOM for drawing
+- Render pipeline: Scene → renderScene() → canvas context
+- DO NOT use react-konva, fabric.js, pixi.js
+
+## Dependencies
+
+- No new npm packages without explicit approval
+- Check packages/utils/ before adding external helpers
+
+## How to verify
+
+From the repository root:
+
+- **Types:** `yarn test:typecheck`
+- **Lint:** `yarn test:code`
+- **Unit / component tests (Vitest):** `yarn test` (or `yarn test:app --watch=false` for a single non-watch run)
+- **Full CI-style check:** `yarn test:all` (typecheck + eslint + prettier + app tests)
+- **Manual:** `yarn start`, then exercise the changed flows in the browser (port **3000** or `VITE_APP_PORT`)
+
+After changing `packages/excalidraw`, prefer at least typecheck + targeted tests related to your edit before opening a PR.
