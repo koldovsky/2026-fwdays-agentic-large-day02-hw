@@ -1,0 +1,24 @@
+---
+description: "Use Context7 MCP for up-to-date library docs when working on Excalidraw dependencies (React, Vite, Vitest, Radix, etc.)"
+alwaysApply: true
+---
+
+When working on Excalidraw and the task involves a library, framework, SDK, or API used by this project (React, Vite, Vitest, Radix UI, esbuild, Firebase, Socket.io, etc.), use the Context7 MCP to fetch current documentation — even for well-known libraries. This covers API syntax, configuration, version migration, library-specific debugging, setup instructions, and CLI tool usage. Prefer this over web search because training data may not reflect recent changes.
+
+Do not use for: refactoring, writing scripts from scratch, debugging business logic, code review, or general programming concepts.
+
+## Steps
+
+1. Always start with `resolve-library-id` using the library name and the user's question, unless the user provides an exact library ID in `/org/project` format
+2. Pick the best match (ID format: `/org/project`) by: exact name match, description relevance, code snippet count, source reputation (High/Medium preferred), and benchmark score (higher is better). If results don't look right, try alternate names or queries (e.g., "next.js" not "nextjs", or rephrase the question). Use version-specific IDs when the user mentions a version
+3. `query-docs` with the selected library ID and the user's full question (not single words)
+4. Answer using the fetched docs
+
+## Disclose in chat
+
+When this rule materially guides your response or edits, state in the Cursor chat that you applied it — mention `.cursor/rules/context7.mdc` (one short line is enough).
+
+## How to verify
+
+- Confirm Context7 was consulted (not just training data) when a response relies on third-party library API details relevant to Excalidraw's stack.
+- Check that the fetched docs match the library version used in the project (`package.json` → dependency version).
