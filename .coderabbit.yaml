@@ -42,6 +42,7 @@ reviews:
     - "AGENTS.md"
     - "docs/ab-validation/**"
     - "docs/ab-validation.md"
+    - "docs/day2/**"
     - "!node_modules/**"
     - "!dist/**"
     - "!build/**"
@@ -203,8 +204,12 @@ reviews:
         name: "A/B validation document"
         instructions: >
           Check that the PR includes at least one A/B validation document.
-          Look in `docs/ab-validation/` directory or `docs/ab-validation.md` file.
-          The document must contain ALL of these:
+          Primary paths: `docs/ab-validation/` or `docs/ab-validation.md`.
+          Also accept `docs/day2/rule-ab-validation.md` if it links to or duplicates
+          the same content and clearly contains two tests with
+          Result A (without rule) vs Result B (with rule) plus conclusions.
+          The document must contain ALL of these (per test, minimum one test;
+          homework expects two distinct rules):
           1. Which rule was tested
           2. Test scenario (the prompt or task given to AI)
           3. Result A — output without the rule (or with old version)

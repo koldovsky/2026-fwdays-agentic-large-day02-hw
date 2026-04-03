@@ -1,0 +1,31 @@
+---
+description: "Code conventions for Excalidraw components and utilities"
+globs: packages/**/*.ts,packages/**/*.tsx
+alwaysApply: false
+---
+
+# Code Conventions
+
+## Components
+
+- Functional components + hooks ONLY (no class components)
+- Props interface: `{ComponentName}Props`
+- Named exports only (no default exports)
+- Colocated tests: `ComponentName.test.tsx`
+
+## TypeScript
+
+- Strict mode — no `any`, no `@ts-ignore`
+- Prefer `type` over `interface` for simple types
+- Import types: `import type { X } from "..."`
+
+## Files
+
+- kebab-case for files: `element-utils.ts`
+- PascalCase for components: `LayerUI.tsx`
+
+## How to verify
+
+1. For a new component under `packages/excalidraw/components/`, confirm **named export** and **`*Props`** type in the same file (no `export default`).
+2. `rg 'export default' packages/excalidraw/components --glob '*.tsx' | head` — review hits; defaults should be rare/legacy-only for new files.
+3. `yarn test:code` passes on changed files; colocated `*.test.tsx` exists when the change adds non-trivial behavior.

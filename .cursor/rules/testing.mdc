@@ -1,0 +1,24 @@
+---
+description: Vitest testing conventions for this monorepo.
+globs: "**/*.test.ts,**/*.test.tsx"
+alwaysApply: false
+---
+
+# Testing Conventions
+
+## Context
+
+Tests use Vitest with jsdom/canvas mocks configured in the repo. Snapshot-based rendering tests exist for exports and must be updated deliberately.
+
+## Rule
+
+- Use Vitest (`describe`, `it`, `expect`) consistent with surrounding tests.
+- Prefer Arrange–Act–Assert structure and clear test names.
+- Do not hand-edit snapshot files; update snapshots intentionally via `yarn test:update` and review the diff.
+- Keep tests deterministic (avoid timing flakes, prefer real user events patterns used in existing tests when applicable).
+
+## How to verify
+
+1. Run affected tests: `yarn test` (or narrow with `vitest path/to/file.test.ts`).
+2. If snapshots change, ensure only intentional updates: `yarn test:update` then review `*.snap` diffs in git.
+3. Ensure no disabled eslint rules were added to silence tests without justification.

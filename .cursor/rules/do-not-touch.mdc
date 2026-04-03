@@ -1,0 +1,31 @@
+---
+description: "Protected files that should not be modified without explicit approval"
+globs: packages/excalidraw/**
+alwaysApply: true
+---
+
+# Protected Files
+
+## Context
+
+These paths are central to rendering, serialization, typing, and the action system. Casual edits cause subtle regressions across the editor and file format.
+
+## Rule
+
+**NEVER** modify the following without explicit maintainer approval:
+
+- `packages/excalidraw/scene/Renderer.ts` — main canvas render pipeline
+- `packages/excalidraw/data/restore.ts` — restore / `.excalidraw` compatibility
+- `packages/excalidraw/actions/manager.tsx` — action registration and `actionManager`
+- `packages/excalidraw/types.ts` — core `AppState` and shared element types
+
+If a change is truly required:
+
+1. Map all importers and serialization paths.
+2. Run `yarn test:all` (or full `yarn test:typecheck && yarn test:code && yarn test:app --watch=false`) and manual smoke on open/save/export.
+
+## How to verify
+
+1. `git diff --name-only | rg 'scene/Renderer\.ts|data/restore\.ts|actions/manager\.tsx|packages/excalidraw/types\.ts'` — any hit must be intentional and reviewed.
+2. Cross-check filenames on disk (case-sensitive): `Renderer.ts`, `manager.tsx` (not `.ts`).
+3. If an agent proposes edits only to these files for a feature, redirect to higher-level extension points (new action, component, or helper) first.

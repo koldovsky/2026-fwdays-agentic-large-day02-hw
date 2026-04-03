@@ -1,0 +1,30 @@
+---
+description: "Architecture constraints for Excalidraw"
+globs: packages/excalidraw/**
+alwaysApply: false
+---
+
+# Excalidraw Architecture
+
+## State Management
+
+- Custom state via actionManager — NOT Redux/Zustand/MobX
+- State updates: actionManager.dispatch() ONLY
+- State type: AppState (packages/excalidraw/types.ts)
+
+## Rendering
+
+- Canvas 2D rendering — NOT React DOM for drawing
+- Render pipeline: Scene → renderScene() → canvas context
+- DO NOT use react-konva, fabric.js, pixi.js
+
+## Dependencies
+
+- No new npm packages without explicit approval
+- Check `packages/utils/` before adding external helpers
+
+## How to verify
+
+1. In a **new** chat with this rule **on**, ask for a small editor feature in `packages/excalidraw/`; the answer should **not** add Zustand/Redux/MobX/Jotai or `react-konva`/fabric/pixi for core drawing.
+2. `rg 'zustand|react-redux|mobx|jotai' packages/excalidraw --glob '!**/node_modules/**'` — no new imports from those packages unless an explicit migration PR.
+3. `yarn test:typecheck` after structural edits under `packages/excalidraw/`.
