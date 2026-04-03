@@ -1,0 +1,42 @@
+---
+description: Security rules for handling secrets, user input, and sensitive data
+alwaysApply: true
+---
+
+# Security
+
+## Secrets & Environment Variables
+
+- NEVER hardcode secrets, API keys, tokens, or passwords in source code.
+- All secrets must come from environment variables (`.env.*` files).
+- `.env.development` is the **template file** — it contains only placeholder values (no real secrets) and may be committed. When adding a new env variable, add a placeholder entry here.
+- All other `.env.*` files (e.g., `.env.production`, `.env.local`) contain real secrets, must NOT be committed, and are listed in `.gitignore`.
+
+## User Input & XSS Prevention
+
+- Always sanitize user input before rendering.
+- **SVG imports:** Whitelist allowed tags/attributes and strip event handlers (`onload`, `onclick`, etc.) when importing external SVGs.
+- **`.excalidraw` / library files:** Validate JSON fields before parsing — reject unexpected types or deeply nested structures.
+- **URLs and links:** Use `normalizeLink()` and `toValidURL()` from `@excalidraw/common` for URL validation. Never allow `javascript:` or `data:` URLs in element links or hyperlinks.
+- **Canvas text rendering:** Element properties (`text`, `link`, `customData`) must not be passed to DOM APIs unsanitized — canvas rendering is safe, but any HTML/SVG export paths must escape these values.
+- Never use `dangerouslySetInnerHTML` without explicit sanitization.
+- Never use `eval()`, `new Function()`, or `innerHTML` with user-controlled data.
+
+## Dependencies
+
+- Do not add new dependencies without justification — each new package is an attack surface.
+- Prefer well-maintained packages with active security patches.
+- Never install packages from untrusted sources or with known vulnerabilities.
+
+## Collaboration & Encryption
+
+- The `excalidraw-app` uses end-to-end encryption for collaboration.
+- Never log, store, or transmit decrypted collaboration data outside the client.
+- Encryption keys must never leave the browser.
+
+## How to verify
+
+- Grep for hardcoded secrets: search for patterns like `apiKey`, `secret`, `token`, `password` with string literal values.
+- Check that no `.env.*` files are staged: `git diff --cached --name-only | grep '.env'`.
+- Search for `dangerouslySetInnerHTML`, `eval(`, `innerHTML` in changed files.
+- Run `yarn test:code` — ESLint catches some security issues.

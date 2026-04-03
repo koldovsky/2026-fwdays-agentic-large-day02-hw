@@ -1,0 +1,47 @@
+---
+description: Rules for using Chrome DevTools MCP server to debug and inspect the running Excalidraw app
+alwaysApply: false
+---
+
+# Browser Debugging with Chrome DevTools MCP
+
+The project has a Chrome DevTools MCP server configured for live browser debugging.
+
+## When to use
+
+- Debugging rendering issues on the canvas
+- Inspecting DOM structure of Excalidraw components
+- Checking console errors/warnings at runtime
+- Verifying CSS/SCSS changes visually
+- Testing collaboration features in the browser
+- Checking network requests (Firebase, collaboration endpoints)
+
+## Available MCP actions
+
+- **Navigate:** Open the dev server URL (port from `VITE_APP_PORT` env var, defaults to 3000) in the browser
+- **Console:** Read console logs, errors, warnings
+- **DOM inspection:** Query selectors, get element properties
+- **Network:** Monitor fetch/XHR requests
+- **Screenshots:** Capture the current page state
+- **Evaluate JS:** Run JavaScript in the browser context
+
+## Workflow
+
+1. Ensure dev server is running: `yarn start`
+2. Use MCP to navigate to the dev server URL (default `http://localhost:3000`)
+3. Interact with the app via MCP (click, type, evaluate)
+4. Inspect results (console, DOM, screenshots)
+
+## Rules
+
+- Always start the dev server (`yarn start`) before using browser MCP.
+- Do NOT use browser MCP to modify source files — use it for inspection only.
+- When reporting visual bugs, take a screenshot via MCP as evidence.
+- Check console for errors after any UI interaction.
+- The app runs on the port specified by `VITE_APP_PORT` (defaults to 3000) in development.
+
+## How to verify
+
+- Confirm dev server is running: `curl -s http://localhost:3000 | head -1` should return HTML (adjust port if `VITE_APP_PORT` is set).
+- Check MCP connection: the browser MCP tool list should be available in Cursor.
+- After debugging, verify that no browser-side changes leaked into source files.
