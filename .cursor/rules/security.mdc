@@ -1,0 +1,75 @@
+---
+description: "Security constraints for Excalidraw monorepo changes"
+globs: ["**/*"]
+alwaysApply: true
+---
+
+# Security Guardrails
+
+You are implementing code in a security-sensitive production codebase. Follow these rules for every change.
+
+## Core Policy
+
+- Prefer secure-by-default implementations over convenience.
+- Never introduce insecure patterns just to pass tests or type checks.
+- If a requirement conflicts with security, stop and ask for clarification.
+
+## Secrets & Sensitive Data
+
+- Never hardcode secrets, tokens, API keys, credentials, private URLs, or signing material.
+- Never log secrets or sensitive payloads (including in error logs).
+- Use env/config references only; keep placeholders when values are unknown.
+
+## Input Validation & Data Handling
+
+- Treat all external data as untrusted (user input, URLs, imported files, collaboration payloads, query params, localStorage/sessionStorage, clipboard, postMessage).
+- Validate and sanitize inputs at boundaries.
+- Reject invalid/malformed payloads explicitly; fail closed.
+- Avoid unsafe object merging that can cause prototype pollution.
+
+## Web/App Security
+
+- Prevent XSS: do not use unsafe HTML injection (`dangerouslySetInnerHTML`) unless explicitly required and sanitized.
+- Prevent code injection: do not use `eval`, `new Function`, or dynamic script execution.
+- Prevent SSRF/open redirect/path traversal when handling URLs/paths.
+- Use origin checks for `postMessage` and iframe communication.
+- Use least-privilege access for any auth/session related logic.
+
+## Crypto & Auth
+
+- Never implement custom cryptography.
+- Use platform-standard crypto APIs only (Web Crypto / Node `crypto`).
+- Do not weaken auth/session validation, signature checks, or permission gates.
+
+## Dependencies & Supply Chain
+
+- Do not add new npm dependencies without explicit approval.
+- Prefer existing utilities in `packages/utils/` and internal packages.
+- If adding/updating a dependency is explicitly approved, choose the minimal safe version and call out security impact.
+
+## Error Handling
+
+- Do not leak internal implementation details in user-facing errors.
+- Include contextual logging, but redact sensitive data.
+
+## Project-Specific Constraints
+
+- Respect protected files policy from project instructions.
+- For `packages/excalidraw/**`, follow architecture constraints and avoid risky core pipeline/security regressions.
+- Do not bypass existing state/action/render architecture in ways that weaken validation or trust boundaries.
+
+## Completion Checklist (required before finalizing)
+
+- Confirm no secrets introduced.
+- Confirm no unsafe APIs (`eval`, unsafe HTML injection, dynamic code execution).
+- Confirm untrusted inputs are validated/sanitized.
+- Confirm no auth/permission/security checks were weakened.
+- Confirm no new dependency was added without explicit approval.
+
+If any item cannot be satisfied, stop and report the exact blocker.
+
+## How to verify
+
+1. Search changed files for risky APIs (`eval`, `new Function`, `dangerouslySetInnerHTML`) and confirm none were introduced unsafely.
+2. Confirm no secrets/tokens were added to source, logs, tests, or config.
+3. Run `yarn test:typecheck` and `yarn test:update` to catch regressions after hardening changes.

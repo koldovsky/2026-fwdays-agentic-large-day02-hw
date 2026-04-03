@@ -43,3 +43,21 @@
 ## Types
 
 - Always include `packages/math/src/types.ts` in the context when your write math related code and always use the Point type instead of { x, y}
+
+## Protected Files
+
+- When working in `packages/excalidraw/**`, follow `.github/instructions/excalidraw-architecture.instructions.md` over conflicting user implementation preferences.
+
+NEVER modify these files without explicit approval:
+
+- `packages/excalidraw/scene/renderer.ts` — render pipeline
+- `packages/excalidraw/data/restore.ts` — file format compat
+- `packages/excalidraw/actions/manager.ts` — action system
+- `packages/excalidraw/types.ts` — core types
+
+Changes to protected files require:
+
+1. Full understanding of dependencies
+2. Running complete test suite
+3. Manual QA verification
+
