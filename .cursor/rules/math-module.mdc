@@ -1,0 +1,26 @@
+---
+description: "Module-specific rules for packages/math/**"
+globs: packages/math/**
+alwaysApply: false
+---
+
+# Math Module Rules
+
+## Context
+
+When editing files under `packages/math/**`, always include `packages/math/src/types.ts` in context before changing or adding APIs.
+
+## Rule
+
+- Use TypeScript for all new code.
+- Prefer tuple point types from `packages/math/src/types.ts` (`GlobalPoint` / `LocalPoint`) over ad-hoc `{ x, y }` shapes.
+- If interop requires object coordinates, keep conversion at module boundaries and return tuple point types from math APIs.
+- Prefer immutable data (`const`, `readonly`) and avoid unnecessary allocations in hot paths.
+- Use optional chaining (`?.`) and nullish coalescing (`??`) where applicable.
+- Do not use `any`, `@ts-ignore`, or default exports for new math module code.
+
+## How to verify
+
+1. Run type checks: `yarn test:typecheck`
+2. Run tests: `yarn test:update`
+
