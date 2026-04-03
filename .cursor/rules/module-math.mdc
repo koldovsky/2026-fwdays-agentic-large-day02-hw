@@ -1,0 +1,25 @@
+---
+description: Pure geometry/math layer — no React or app-side side effects in packages/math.
+globs: packages/math/**
+alwaysApply: false
+---
+
+# @excalidraw/math Module Rules
+
+## Context
+
+`packages/math` is a low-level numeric/geometry library shared across the editor. Keeping it framework-free preserves reuse, bundle size, and test simplicity.
+
+## Rule
+
+- Implement pure functions with predictable inputs/outputs; avoid hidden global mutable state.
+- Do NOT import `react`, `react-dom`, or app-level modules from `packages/math`.
+- Do NOT add browser-only APIs unless clearly isolated and unavoidable — prefer small pure helpers.
+- Reuse existing exported helpers (`point`, `vector`, `segment`, etc.) before adding parallel implementations.
+- Keep public exports stable; breaking changes require explicit review and migration notes.
+
+## How to verify
+
+1. `rg \"from 'react'|from \\\"react\\\"\" packages/math` should return no matches.
+2. `yarn test` including `packages/math` tests passes after changes.
+3. `yarn test:typecheck` passes with no new `any` in `packages/math`.

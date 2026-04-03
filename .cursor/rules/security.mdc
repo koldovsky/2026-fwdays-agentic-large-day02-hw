@@ -1,0 +1,27 @@
+---
+description: Security for Excalidraw web surfaces, imports, collaboration, and dependency changes
+alwaysApply: true
+---
+
+# Security Guardrails
+
+## Context
+
+Excalidraw runs in the browser with **user-controlled drawings**, **imported files** (`.excalidraw`, libraries, images), **SVG/text** on canvas, and optional **collaboration** / storage. Agents must not widen XSS vectors, leak secrets, or bypass trust boundaries.
+
+## Rule
+
+- **Secrets:** Never commit API keys, tokens, or private URLs. Use env vars and local `.env` patterns already in the repo; never paste real values into committed files.
+- **XSS / DOM:** Treat **SVG**, **foreignObject**, and **user text** as untrusted when rendering or serializing. Reuse existing sanitization / escaping paths; do not inject raw HTML/JS from scene data.
+- **Imports:** Parsing `.excalidraw`, **library**, or **image** payloads must stay aligned with `data/restore.ts` and related validators — no `eval`, no `new Function` on file contents, no loading remote scripts from scene data.
+- **CSP / headers:** Do not weaken **Content-Security-Policy** or security headers in `excalidraw-app` without maintainer review.
+- **Collaboration / E2E:** If touching encrypt/decrypt or room keys, follow existing crypto helpers; never log key material or plaintext payloads.
+- **Dependencies:** Do not add or upgrade packages without explicit approval; prefer internal `@excalidraw/*` modules.
+- **URLs:** Use established URL validation for user-supplied links; avoid ad-hoc parsers that normalize `javascript:` or data URLs incorrectly.
+
+## How to verify
+
+1. `git diff` — no new hardcoded secrets; no committed `.env` with real values.
+2. `git diff package.json yarn.lock` — dependency changes must be called out in PR description and approved.
+3. For import/restore work, run relevant tests: `yarn test` on `packages/excalidraw/tests/data/` and manual open/save of a test `.excalidraw` file.
+4. Grep for risky APIs in your change: `rg 'dangerouslySetInnerHTML|eval\\(|new Function\\(' packages/excalidraw excalidraw-app` — only existing, reviewed patterns.
