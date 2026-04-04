@@ -1,0 +1,34 @@
+---
+description: Keep changes aligned with Excalidraw's business goals — avoid unnecessary work
+alwaysApply: true
+---
+
+# Keep Product Focus
+
+Before implementing any change, verify it serves one of these business goals (from `docs/product/PRD.md`):
+
+1. **Effortless drawing** — reduce friction in core canvas interactions
+2. **Real-time collaboration** — improve multi-user editing experience
+3. **Sharing & virality** — make it easier to share scenes and onboard new users
+4. **Embeddability** — keep the library drop-in simple for integrators
+5. **Retention** — auto-save, local persistence, PWA reliability
+6. **Excalidraw+ conversion** — support upsell paths without harming the open-source product
+
+## Do NOT spend time on
+
+- Server-side whiteboard logic (library is sync-agnostic by design)
+- Mobile native features (web-first, PWA only)
+- Export formats beyond `.excalidraw`, PNG, SVG (no PDF, EPS, etc.)
+- Private self-hosted backend wiring
+- Offline collaboration sync
+- Speculative abstractions or refactors that don't fix a user-facing problem
+- Performance optimizations without evidence of a real bottleneck
+- Adding dependencies unless they directly enable a feature users need
+
+## Before writing code, ask yourself
+
+- Which user segment benefits? (developers, PMs, educators, integrators — see PRD §2)
+- Which success metric does this move? (retention, sharing, collab adoption, embedding reach)
+- Is this in the **Out of Scope** list? If yes, stop.
+
+Reference `docs/product/PRD.md` and `docs/product/domain-glossary.md` when in doubt.
