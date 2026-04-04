@@ -47,7 +47,7 @@ From `excalidraw-app/package.json` and config:
 
 ## Tooling (dev / repo maintenance)
 
-- **Cursor agents**: Standard local verify sequence (typecheck, ESLint, Prettier check, Vitest, optional `build` / `build:packages`) is summarized in [`.cursor/skills/build-verify/SKILL.md`](../../.cursor/skills/build-verify/SKILL.md); authoritative scripts remain root `package.json` and [AGENTS.md](../../AGENTS.md).
+- **Cursor agents**: Standard local verify sequence (typecheck, ESLint, Prettier check, Vitest, optional `build` / `build:packages`) is summarized in [`.cursor/skills/build-verify/SKILL.md`](../../.cursor/skills/build-verify/SKILL.md). Read-only exploration workflow (map files, data flow, dependencies) is in [`.cursor/skills/codebase-explore/SKILL.md`](../../.cursor/skills/codebase-explore/SKILL.md). Authoritative scripts remain root `package.json` and [AGENTS.md](../../AGENTS.md).
 - **Repomix** for codebase bundling (`repomix` in root devDependencies).
 - **Crowdin**: `crowdin.yml` at repo root (localization workflow).
 - **Firebase project assets**: `firebase-project/firebase.json` (Firestore, Storage rules/indexes paths).
