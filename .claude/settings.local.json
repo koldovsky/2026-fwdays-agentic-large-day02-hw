@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs grep:*)",
+      "Bash(ls -la /c/Users/Anatoliy/source/repos/tests/2026-fwdays-agentic-large-day02-hw/packages/excalidraw/components/*.tsx)",
+      "Bash(grep -E \"\\\\.\\(tsx|ts\\)$\")",
+      "Bash(grep -E \"\\\\.\\(ts|tsx\\)$\")",
+      "Bash(grep -r \"useUIAppState\\\\|useEditorInterface\\\\|useExcalidrawSetAppState\" /c/Users/Anatoliy/source/repos/tests/2026-fwdays-agentic-large-day02-hw/packages/excalidraw/components/*.tsx)"
+    ]
+  }
+}
