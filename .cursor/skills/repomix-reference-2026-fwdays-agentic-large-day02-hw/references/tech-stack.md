@@ -49,6 +49,35 @@
 - vitest (3.0.6)
 - vitest-canvas-mock (0.3.3)
 
+## Runtime Dependencies
+
+The monorepo **root** `package.json` keeps **devDependencies** only (tooling shared across workspaces). **Production/runtime** libraries are declared on workspace packages—see the paths below (versions match those manifests as of this reference).
+
+### Web app — `excalidraw-app/package.json`
+
+- **react** (19.0.0), **react-dom** (19.0.0)
+- **jotai** (2.11.0)
+- **socket.io-client** (4.7.2) — collaboration transport
+- **firebase** (11.3.1) — collaboration / sync-related app integration
+- Other app runtime deps there include **@sentry/browser**, **idb-keyval**, **i18next-browser-languagedetector**, **@excalidraw/random-username**, **callsites**, **uqr**, **vite-plugin-html** (build-time in app package)
+
+The app imports **`@excalidraw/excalidraw`** and sibling `@excalidraw/*` packages from **workspace source** via Vite/tsconfig aliases (`excalidraw-app/vite.config.mts`, root `tsconfig.json`); it does not list `@excalidraw/excalidraw` as an npm dependency in that file because the library is built and resolved from `packages/excalidraw/`.
+
+### Editor library — `packages/excalidraw/package.json` (`@excalidraw/excalidraw`)
+
+- **roughjs** (4.6.4) — hand-drawn rendering
+- **@excalidraw/mermaid-to-excalidraw** (2.2.2) — Mermaid diagram import (uses Mermaid-compatible parsing; the standalone **`mermaid`** npm package is not a direct dependency here)
+- **jotai** (2.11.0), **jotai-scope** (0.7.2) — scoped UI/editor atoms (alongside `AppState` / actions)
+- **Peer**: **react**, **react-dom** (^17 || ^18 || ^19) — aligned with the app’s React 19.x
+
+### Collaboration / realtime (no separate WebRTC package)
+
+There is **no** dedicated WebRTC npm dependency in this tree (no matches for e.g. `simple-peer` / `peerjs`). Live collaboration in the app is implemented with **socket.io-client**, **firebase**, and browser APIs as wired in `excalidraw-app/` (e.g. collab modules under `excalidraw-app/collab/`).
+
+### Related workspace packages
+
+- **`packages/utils/package.json`** also lists **roughjs** (4.6.4) for shared shape/drawing helpers.
+
 ## Configuration Files
 
 - .editorconfig
