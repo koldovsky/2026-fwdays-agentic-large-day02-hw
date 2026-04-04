@@ -1,7 +1,7 @@
 ---
 description: "Architecture constraints for Excalidraw"
 globs: packages/excalidraw/**
-alwaysApply: false
+alwaysApply: true
 ---
 
 # Excalidraw Architecture
