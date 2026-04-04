@@ -4,11 +4,11 @@
 Excalidraw - це open-source whiteboard із візуальним стилем "намальовано від руки", live collaboration і end-to-end encrypted поширенням сцен. Цей репозиторій містить не лише публічний вебзастосунок, а весь Yarn workspaces monorepo: embeddable React-пакет, застосунок `excalidraw.com`, внутрішні пакети, приклади, скрипти й документацію. Архітектура тут browser-first і local-first: базовий сценарій працює в браузері, а поверх нього додані share links, collaboration rooms, Firebase-backed збереження файлів та export/import потоки. Будь-які зміни мають одночасно поважати поведінку продукту в `excalidraw-app/` і стабільність публічного API пакета `@excalidraw/excalidraw`.
 
 ## Tech Stack
-- React 19 і React DOM 19 для UI.
-- TypeScript 5.9 у всьому monorepo.
-- Vite 5 для локальної розробки й production build.
+- React 19 і React DOM 19 у застосунку та reusable пакеті; `dev-docs/` окремо працює на Docusaurus 2 з React 18.
+- TypeScript 5.9.x у головному monorepo; docs site має окремий старіший toolchain через Docusaurus 2.
+- Vite 5 для локальної розробки й production build застосунку.
 - Yarn Classic workspaces (`yarn@1.22.22`) як єдиний менеджер пакетів.
-- Vitest для тестів застосунку та пакетів.
+- Vitest 3 для тестів застосунку та пакетів.
 - ESLint і Prettier зі спільними `@excalidraw/*` конфігами.
 - Jotai для editor-level та app-level state management.
 - Firebase і `socket.io-client` для collaboration та віддаленого збереження файлів.
@@ -74,9 +74,3 @@ Monorepo також жорстко розділяє повторно викор�
 - Не змінюй public API або export map у `packages/excalidraw/package.json`, не врахувавши downstream embedders.
 - Не змінюй browser storage keys, IndexedDB usage або формати збережених сцен без явного migration plan.
 - Не мисли цей проєкт як server-centric систему: це browser-first, local-first і canvas-driven застосунок.
-
-## Working Notes For Agents
-- Починай з визначення, до якого шару належить зміна: app shell, reusable editor package чи нижчий пакетний рівень.
-- Коли дебажиш collaboration або sharing, перевіряй і transport/state code, і persistence/encryption code; такі баги рідко живуть в одному модулі.
-- Якщо баг проявляється лише у hosted app, спершу порівняй поведінку `excalidraw-app/` з межею reusable package, а не патч library навмання.
-- Для cross-package змін перевіряй і локальну поведінку застосунку, і вплив на package build/test.

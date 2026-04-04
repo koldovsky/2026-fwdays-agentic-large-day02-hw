@@ -6,12 +6,12 @@ description: Проводить code review змін у Excalidraw з фокус
 
 Зроби code review поточних змін у цьому монорепо Excalidraw. Працюй як вимогливий рев’юер, який шукає насамперед ризики, а не переповідає diff.
 
-Вхідні дані команди:
+## Вхід
 `$ARGUMENTS`
 
 Якщо аргументи порожні, перевір staged changes. Якщо staged diff порожній, перевір незакомічені зміни в робочому дереві. Якщо в аргументах задано фокусну зону, звузь рев’ю до неї, але не ігноруй очевидні cross-cutting regressions.
 
-## На що дивитися в цьому проєкті в першу чергу
+## Що перевіряти в першу чергу
 
 - `packages/excalidraw/**`:
   не зламати редактор, `AppState`, публічний API і інтеграційні контракти.
@@ -28,7 +28,7 @@ description: Проводить code review змін у Excalidraw з фокус
 - Dependencies:
   нові пакети без сильної причини вважай підозрілими, якщо те саме вже є в `packages/common/`, `packages/element/`, `packages/math/` або `packages/utils/`.
 
-## Що треба перевірити
+## Рев’ю-ритуал
 
 1. Чи є функціональна регресія в основній поведінці редактора або UI.
 2. Чи правильно обрана межа між shared package (`packages/excalidraw`) і app-only кодом (`excalidraw-app`).
@@ -38,7 +38,7 @@ description: Проводить code review змін у Excalidraw з фокус
 6. Чи достатнє тестове покриття для поведінкових змін.
 7. Чи не додано мертвий код, недопідключений компонент або тимчасове рішення, яке залишиться в main.
 
-## Корисні евристики саме для Excalidraw
+## Додаткові евристики для Excalidraw
 
 - Якщо зміни торкаються `Sidebar`, `LayerUI`, `Actions`, `MobileToolBar`, `App.tsx` або `index.tsx`, перевіряй side effects особливо прискіпливо.
 - Якщо зміна зачіпає `collab`, `data`, імпорт/експорт, shareable links або persistence, перевір backward compatibility і безпечність.
@@ -46,7 +46,7 @@ description: Проводить code review змін у Excalidraw з фокус
 - Якщо з’являється новий DOM wrapper, перевір keyboard navigation, `aria-*`, focus management, pointer interactions і мобільний сценарій.
 - Якщо change set лізе в canvas-first логіку, став під сумнів зайві перерендери та витрати на продуктивність.
 
-## Як формувати висновок
+## Формат відповіді
 
 - Findings подавай першими, від більш критичних до менш критичних.
 - Для кожного finding вкажи:
@@ -56,8 +56,6 @@ description: Проводить code review змін у Excalidraw з фокус
 - Після findings можна коротко додати:
   `Missing Tests`, `Open Questions`, короткий change summary.
 - Не витрачай відповідь на дрібні стилістичні зауваження без ризику.
-
-## Формат відповіді
 
 Використовуй українську і такий каркас:
 
@@ -79,7 +77,3 @@ description: Проводить code review змін у Excalidraw з фокус
 - `/review-code packages/excalidraw/components/App.tsx`
 - `/review-code excalidraw-app/collab excalidraw-app/data`
 - `/review-code перевір зміни в імпорті SVG, локалізації та експорті PNG`
-
-## Очікуваний результат
-
-Команда має повертати практичне senior-level рев’ю змін: не переказ diff, а конкретні ризики, регресії, пропущені тести та перевірки, які важливі саме для Excalidraw.

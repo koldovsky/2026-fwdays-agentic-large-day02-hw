@@ -1,19 +1,19 @@
 ---
-description: "Require behavior-focused tests for Excalidraw changes that affect interactions, state, import-export, or collaboration"
-globs: packages/excalidraw/**,excalidraw-app/**
+description: "Вимагай behavior-focused тести для змін Excalidraw у взаємодіях, state, import-export і collaboration"
+globs: packages/excalidraw/actions/**,packages/excalidraw/components/**,packages/excalidraw/data/**,packages/excalidraw/scene/**,excalidraw-app/collab/**,excalidraw-app/data/**,excalidraw-app/components/**
 alwaysApply: false
 ---
 
-# Behavior Requires Tests
+# Поведінка потребує тестів
 
-- Excalidraw is interaction-heavy. Changes to tools, shortcuts, selection, pointer behavior, `AppState`, rendering, import or export, persistence, or collaboration should usually ship with tests.
-- For reusable editor behavior, prefer `packages/excalidraw/tests/**` or nearby `*.test.ts(x)` files that already cover the same area.
-- For hosted app flows, prefer `excalidraw-app/tests/**` when the behavior depends on app shell wiring rather than library internals.
-- If the change touches `actions`, `components/App.tsx`, `LayerUI`, `MobileMenu`, `share`, `collab`, or storage code, assume tests are needed unless the diff is strictly visual copy or layout.
-- If no test is added, the final explanation should explicitly say why the change is presentation-only or otherwise low risk.
+- Excalidraw дуже interaction-heavy. Зміни до tools, shortcuts, selection, pointer behavior, `AppState`, rendering, import/export, persistence або collaboration зазвичай мають їхати разом із тестами.
+- Для reusable editor behavior віддавай перевагу `packages/excalidraw/tests/**` або найближчим `*.test.ts(x)` файлам, що вже покривають цю зону.
+- Для hosted app flows краще використовувати `excalidraw-app/tests/**`, коли поведінка залежить від app shell wiring, а не library internals.
+- Якщо diff чіпає `actions`, `App.tsx`, `LayerUI`, `MobileMenu`, `share`, `collab` або storage code, вважай тести потрібними, якщо тільки зміна не є суто copy/layout.
+- Якщо тест не додано, фінальне пояснення має прямо сказати, чому зміна presentation-only або інакше low risk.
 
 ## How to verify
 
-- Compare the changed behavior with nearby tests and confirm the important path is covered.
-- If a stateful or interactive path changed and no test changed, require a concrete explanation.
-- Prefer focused tests that assert user-visible behavior over shallow structural snapshots.
+- Порівняй змінену поведінку з найближчими тестами й підтвердь, що важливий шлях покритий.
+- Якщо stateful або interactive path змінився, а тестів немає, вимагай конкретне пояснення.
+- Віддавай перевагу сфокусованим тестам на user-visible behavior, а не поверхневим structural snapshots.

@@ -1,19 +1,19 @@
 ---
-description: "Treat Excalidraw's sensitive compatibility and infrastructure files as high-risk change zones"
+description: "Сприймай compatibility- та infrastructure-sensitive зони Excalidraw як high-risk change areas"
 alwaysApply: false
 ---
 
-# Do Not Touch Without Intent
+# Не чіпай без явного наміру
 
-- Do not casually edit `packages/excalidraw/locales/**`. These translation artifacts are managed through Crowdin, not by ad hoc manual rewrites.
-- Do not casually change share-link parsing, encryption helpers, room key handling, storage keys, or Firebase persistence contracts. Existing scenes and collaboration links depend on backward compatibility here.
-- Do not move app-only behavior from `excalidraw-app/**` into the reusable package just because it is convenient for one screen.
-- Do not change `packages/excalidraw/index.tsx`, `packages/excalidraw/package.json`, or export maps unless the task explicitly includes a public API change.
-- Do not change Vite alias or build wiring in the hosted app without considering package resolution, examples, and build output.
-- Do not switch the package manager or add npm or pnpm lockfiles. This repo is built around Yarn Classic workspaces.
+- Не редагуй легковажно `packages/excalidraw/locales/**`. Ці translation artifacts керуються через Crowdin, а не довільними ручними правками.
+- Не змінюй без причини share-link parsing, encryption helpers, room key handling, storage keys або Firebase persistence contracts. Існуючі сцени та collaboration links залежать від backward compatibility.
+- Не перетягуй app-only поведінку з `excalidraw-app/**` у reusable package лише тому, що так локально зручніше.
+- Не змінюй `packages/excalidraw/index.tsx`, `packages/excalidraw/package.json` або export maps, якщо задача явно не включає зміну public API.
+- Не чіпай Vite alias чи build wiring у hosted app, не оцінивши наслідки для package resolution, examples і build output.
+- Не змінюй package manager і не додавай npm/pnpm lockfiles. Цей repo побудований навколо Yarn Classic workspaces.
 
 ## How to verify
 
-- Review the diff for touches to locales, encryption, share links, Firebase, storage keys, package exports, or build config and confirm the task explicitly required them.
-- If one of these areas changed, require a concrete compatibility reason, not just cleanup or preference.
-- When a sensitive file changes, verify the PR description or code comments explain the migration or compatibility impact.
+- Переглянь diff на торкання locales, encryption, share links, Firebase, storage keys, package exports або build config і перевір, що задача справді цього вимагала.
+- Якщо одна з цих зон змінена, вимагай конкретну compatibility-причину, а не просто cleanup або preference.
+- Коли змінюється чутливий файл, перевір, що PR description або коментарі в коді пояснюють migration чи compatibility impact.

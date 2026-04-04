@@ -1,19 +1,19 @@
 ---
-description: "Keep reusable editor code, app-only code, and low-level shared helpers in the correct workspace"
-globs: packages/excalidraw/**,excalidraw-app/**,packages/common/**,packages/element/**,packages/math/**,packages/utils/**
+description: "Тримай reusable editor code, app-only логіку і shared helpers у правильних межах monorepo"
+globs: packages/excalidraw/index.tsx,packages/excalidraw/data/**,packages/excalidraw/components/live-collaboration/**,excalidraw-app/App.tsx,excalidraw-app/collab/**,excalidraw-app/data/**,excalidraw-app/share/**
 alwaysApply: false
 ---
 
-# Workspace Boundaries
+# Межі між workspace-шарами
 
-- `excalidraw-app/` is the hosted app shell. Sharing flows, Firebase wiring, collaboration bootstrapping, hosted-site banners, and other app-only concerns belong there.
-- `packages/excalidraw/` is the reusable editor library. Only put behavior there if it should exist for embedders, not just for `excalidraw.com`.
-- If logic is reusable outside one feature, prefer `packages/common`, `packages/element`, `packages/math`, or `packages/utils` over copy-pasting helpers into components.
-- Do not import from `excalidraw-app/**` into package workspaces.
-- Before moving code upward into `packages/excalidraw/`, ask whether it changes the package contract or bundle surface for downstream consumers.
+- `excalidraw-app/` це hosted app shell. Sharing flows, Firebase wiring, collaboration bootstrapping та інша app-only поведінка мають залишатися тут.
+- `packages/excalidraw/` це reusable editor library. Клади логіку сюди лише тоді, коли вона потрібна embedders, а не тільки `excalidraw.com`.
+- Якщо логіка перевикористовується ширше за одну фічу, краще винеси її в `packages/common`, `packages/element`, `packages/math` або `packages/utils`, ніж дублювати helper у UI-коді.
+- Не імпортуй `excalidraw-app/**` у package workspaces.
+- Перш ніж підіймати код у `packages/excalidraw/`, перевір, чи це не змінює package contract або bundle surface для downstream consumers.
 
 ## How to verify
 
-- Check changed file locations against the feature being built: hosted-app concern versus reusable editor concern.
-- Search new imports and confirm no package file depends on `excalidraw-app/**`.
-- If utility logic was duplicated in a component or app file, verify whether an existing shared package should own it instead.
+- Перевір розташування змінених файлів відносно фічі: hosted-app concern чи reusable editor concern.
+- Переглянь нові імпорти й підтвердь, що жоден package-файл не залежить від `excalidraw-app/**`.
+- Якщо в компоненті або app-файлі з’явився дублікат utility-логіки, перевір, чи її не варто винести в один зі shared packages.

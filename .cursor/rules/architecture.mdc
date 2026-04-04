@@ -1,20 +1,20 @@
 ---
-description: "Preserve Excalidraw's canvas-first editor architecture and existing action/state flow"
-globs: packages/excalidraw/**,packages/element/**,packages/math/**
+description: "Зберігай canvas-first архітектуру Excalidraw і наявний action/state flow редактора"
+globs: packages/excalidraw/actions/**,packages/excalidraw/renderer/**,packages/excalidraw/scene/**,packages/excalidraw/index.tsx,packages/excalidraw/editor-jotai.ts,packages/element/src/**,packages/math/src/**
 alwaysApply: false
 ---
 
-# Excalidraw Architecture
+# Архітектура редактора
 
-- `packages/excalidraw/` is the reusable editor package. Do not pull `excalidraw-app/**` concerns into it.
-- Editor state already flows through `AppState`, `UIAppState`, `editor-jotai`, scene helpers, and `ActionManager`. Reuse those paths instead of inventing a parallel store.
-- Actions are triggered through `actionManager.executeAction(...)` and existing action definitions. Do not bolt one-off keyboard or menu mutations directly into random components when an action already exists.
-- Drawing stays canvas-first. Scene and rendering logic belongs in renderer, scene, element, and canvas layers, not in ad hoc DOM wrappers.
-- Changes to `packages/excalidraw/index.tsx` or `packages/excalidraw/types.ts` affect the public package surface and must be intentional.
+- `packages/excalidraw/` це reusable editor package. Не затягуй туди app-only поведінку з `excalidraw-app/**`.
+- Editor state уже проходить через `AppState`, `UIAppState`, `editor-jotai`, scene helpers і `ActionManager`. Повторно використовуй ці шляхи, а не винаходь паралельний store.
+- Команди редактора мають заходити через наявні actions і `actionManager.executeAction(...)`. Не додавай разові keyboard/menu мутації в довільні компоненти, якщо для цього вже є action flow.
+- Малювання лишається canvas-first. Scene, element і rendering logic мають жити в renderer/scene/element шарах, а не в випадкових DOM wrappers.
+- Зміни в `packages/excalidraw/index.tsx` або інших public API entrypoints вважай контрактними і роби лише навмисно.
 
 ## How to verify
 
-- Check that changed files stay inside the correct workspace and do not import app-only code into `packages/excalidraw/**`.
-- If editor behavior changed, confirm it reuses an existing action or a clearly justified new action instead of direct mutation from a leaf component.
-- If rendering changed, confirm the behavior is implemented through scene or canvas code unless the feature is genuinely DOM-only.
-- If a public API file changed, verify the change is deliberate and not an accidental side effect of moving code around.
+- Перевір, що зміни лишилися в правильному workspace і не тягнуть app-only код у `packages/excalidraw/**`.
+- Якщо змінилася поведінка редактора, підтвердь, що вона використовує наявний action або явно обґрунтований новий action, а не прямі мутації з leaf-компонента.
+- Якщо змінювався rendering, переконайся, що логіка реалізована через scene/canvas code, якщо тільки фіча не є справді DOM-only.
+- Якщо змінено public API файл, перевір, що це навмисне рішення, а не побічний ефект реорганізації коду.
