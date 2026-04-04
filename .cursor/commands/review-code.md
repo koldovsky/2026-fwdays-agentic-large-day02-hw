@@ -29,3 +29,12 @@ Analyze the code and check for:
    - Changes to critical files (`App.tsx`, `store.ts`, `restore.ts`, rendering files) should be flagged as high-risk
 
 Output a structured review with severity levels: 🔴 Critical, 🟡 Warning, 🟢 Info.
+
+## How to verify
+
+1. Run `yarn test:typecheck` — TypeScript should report no new errors in reviewed files
+2. Run `yarn test:code` — ESLint should pass for reviewed files
+3. Search for direct element mutations: `grep -rn "element\.\(x\|y\|width\|height\) =" <file>` — should find none
+4. Search for unsanitized URLs: `grep -rn "href\|src=" <file>` — check that `sanitizeUrl()` is applied
+5. Search for hardcoded strings: `grep -n '"[A-Z][a-z]' <file>` — user-visible text should use `t()`
+6. PASS = no Critical issues found; FAIL = at least one Critical issue present

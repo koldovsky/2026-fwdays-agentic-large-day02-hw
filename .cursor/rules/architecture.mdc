@@ -12,7 +12,7 @@ All user-initiated state changes MUST go through the Action System.
 - Define actions in `packages/excalidraw/actions/` implementing the `Action` interface
 - Register actions in `packages/excalidraw/actions/index.ts`
 - Dispatch actions via `ActionManager` — never modify `appState` or elements directly from components
-- Each action's `perform()` must return `{ elements, appState, files }` — partial returns are allowed
+- Each action's `perform()` must return `ActionResult` (defined in `actions/types.ts`): an object with optional `elements?`, `appState?`, `files?`, a required `captureUpdate` field (controls history recording via `CaptureUpdateAction` from `@excalidraw/element`), and optional `replaceFiles?`. Returning `false` cancels the action.
 
 ## State Management
 

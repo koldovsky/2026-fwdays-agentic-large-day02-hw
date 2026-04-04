@@ -9,26 +9,28 @@ When the user describes a new action to create:
 1. **Create the action file** in `packages/excalidraw/actions/` named `action<Name>.ts` (or `.tsx` if it includes a PanelComponent)
 
 2. **Follow the Action interface**:
+
    ```typescript
+   import { CaptureUpdateAction } from "@excalidraw/element";
+
    import { register } from "./register";
 
    export const action<Name> = register({
      name: "<actionName>",
      label: "<human-readable label>",
      trackEvent: { category: "<category>" },
-     predicate: (elements, appState, appProps, app) => {
-       // Return true when this action should be available
-       return true;
-     },
      perform: (elements, appState, formData, app) => {
        // Implement the action logic here
-       // Return { elements, appState } with updated state
+       // Return ActionResult: elements?, appState?, files? are optional
+       // captureUpdate is required — controls history recording
        return {
          elements,
          appState,
-         storeAction: StoreAction.CAPTURE,
+         captureUpdate: CaptureUpdateAction.IMMEDIATELY,
        };
      },
+     // Optional: guard when this action is available
+     // predicate: (elements, appState, appProps, app) => true,
      keyTest: (event) => {
        // Optional: define keyboard shortcut
        return false;

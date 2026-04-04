@@ -1,6 +1,6 @@
 ---
 description: Critical files and directories that must NOT be modified without explicit authorization — breaking these can cause widespread failures
-globs: ["**/*"]
+globs: ["packages/excalidraw/renderer/**", "packages/excalidraw/components/App.tsx", "packages/element/src/store.ts", "packages/element/src/binding.ts", "packages/element/src/fractionalIndex.ts", "packages/excalidraw/history.ts", "packages/excalidraw/data/restore.ts", "packages/excalidraw/locales/**"]
 ---
 
 # Do-Not-Touch Files for Excalidraw

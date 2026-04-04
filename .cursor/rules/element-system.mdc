@@ -9,7 +9,7 @@ globs: ["packages/element/src/**/*.ts", "packages/element/src/**/*.tsx"]
 
 - Always use factory functions from `newElement.ts` to create elements (e.g., `newRectangleElement()`, `newTextElement()`, `newArrowElement()`)
 - Never construct element objects manually with raw `{ type: "rectangle", ... }` — factories handle ID generation, seed, version, and default values
-- Each element gets a unique `id` via `nanoid()` and a random `seed` for Rough.js rendering consistency
+- Each element gets a unique `id` via `randomId()` (from `@excalidraw/common`) and a random `seed` for Rough.js rendering consistency
 
 ## Element Mutation
 
@@ -38,7 +38,7 @@ The 13 element types are defined in `packages/element/src/types.ts`:
 ## Fractional Indexing
 
 - Element z-order uses fractional indices (`element.index`), not array position
-- Use `generateKeyBetween()` from `fractional-indexing` to create indices between existing elements
+- Use `generateNKeysBetween()` from `fractional-indexing` (wrapped in `packages/element/src/fractionalIndex.ts`) to create indices between existing elements
 - Never manually assign integer indices
 
 ## How to verify

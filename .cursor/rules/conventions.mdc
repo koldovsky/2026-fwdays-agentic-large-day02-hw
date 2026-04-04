@@ -1,6 +1,6 @@
 ---
 description: Excalidraw coding conventions — TypeScript strict mode, naming, imports, and formatting standards
-globs: ["**/*.ts", "**/*.tsx"]
+globs: ["packages/excalidraw/**/*.ts", "packages/excalidraw/**/*.tsx", "packages/element/**/*.ts", "packages/common/**/*.ts", "excalidraw-app/**/*.ts", "excalidraw-app/**/*.tsx"]
 ---
 
 # Coding Conventions for Excalidraw
@@ -22,8 +22,9 @@ globs: ["**/*.ts", "**/*.tsx"]
 
 ## Imports
 
-- Use absolute imports within packages (e.g., `from "../element/types"`)
-- Group imports: React first, then external libraries, then internal modules
+- Use package-scoped imports between packages (e.g., `from "@excalidraw/element"`, `from "@excalidraw/common"`)
+- Use relative imports within the same package (e.g., `from "../utils"`)
+- Group imports: React first, then external libraries, then `@excalidraw/*` packages, then relative imports
 - No circular imports between packages — follow the dependency hierarchy
 
 ## i18n

@@ -28,13 +28,13 @@ packages/
 ├── element/             # Element types, transforms, rendering
 │   └── src/
 │       ├── types.ts     # All element type definitions
-│       ├── binding.ts   # Arrow binding system (84KB)
-│       ├── store.ts     # Element store with delta tracking (29KB)
+│       ├── binding.ts   # Arrow binding system (large, complex)
+│       ├── store.ts     # Element store with delta tracking
 │       └── ...
 ├── excalidraw/          # Core React component library
 │   ├── actions/         # 48 action handlers (state change system)
 │   ├── components/      # React UI (156 dirs)
-│   │   └── App.tsx      # Main component — 407KB, handles all events
+│   │   └── App.tsx      # Main component — very large, handles all events
 │   ├── renderer/        # Canvas rendering engines
 │   └── data/            # Serialization, import/export
 ├── math/                # 2D geometry (vectors, matrices, angles)
@@ -45,7 +45,7 @@ packages/
 
 ```bash
 yarn install             # Install all dependencies
-yarn start               # Dev server on port 3000
+yarn start               # Dev server on port 5173 (Vite default)
 yarn build               # Production build
 yarn test:all            # All checks: tests + types + lint + format
 yarn test:app            # Vitest unit/integration tests
@@ -57,7 +57,7 @@ yarn fix                 # Auto-fix lint + formatting
 ## Architecture Patterns
 
 ### Action System
-All state changes go through actions in `packages/excalidraw/actions/`. Each action implements `perform()` returning `{ elements, appState }`. Dispatched via `ActionManager`.
+All state changes go through actions in `packages/excalidraw/actions/`. Each action implements `perform()` returning `ActionResult` (optional `elements?`, `appState?`, `files?`, required `captureUpdate`). Dispatched via `ActionManager` (`actions/manager.tsx`).
 
 ### Immutable Elements
 Elements are never mutated in place. Use `newElementWith(element, changes)` to create updated copies. This supports delta-based history and collaboration.
@@ -69,12 +69,12 @@ Four canvas layers: StaticCanvas (final render), InteractiveCanvas (selection UI
 Undo/redo uses incremental deltas, not full snapshots. Each delta is invertible. History excludes collaboration metadata.
 
 ### Collaboration
-Real-time sync via Socket.io with delta broadcasting. Conflict resolution via version/versionNonce. Fractional indexing for z-order in multiplayer.
+The `excalidraw-app/collab/` layer provides real-time sync. The transport uses Socket.io (`Portal.tsx`), broadcasting `StoreDelta` objects between clients. Element-level `version`/`versionNonce` fields support conflict resolution. Fractional indexing (`packages/element/src/fractionalIndex.ts`) prevents z-order conflicts in multiplayer.
 
 ## Conventions
 
 - Files: `camelCase.ts` for modules, `PascalCase.tsx` for components
-- All user-facing strings use `t("key")` for i18n (61+ locales)
+- All user-facing strings use `t("key")` for i18n (58 locales)
 - No `any` types without justification
 - Run `yarn fix` before committing
 - Husky pre-commit hooks enforce lint/format
@@ -82,6 +82,6 @@ Real-time sync via Socket.io with delta broadcasting. Conflict resolution via ve
 ## Constraints
 
 - **Do not modify** `yarn.lock`, `tsconfig.json`, `.eslintrc.json` without authorization
-- **High-risk files** requiring extra care: `App.tsx` (407KB), `store.ts` (29KB), `restore.ts` (31KB), rendering files
+- **High-risk files** requiring extra care: `App.tsx` (very large), `store.ts`, `restore.ts`, rendering files in `renderer/`
 - Package dependency direction: `common` ← `math` ← `element` ← `excalidraw` ← `excalidraw-app`
 - `packages/common` and `packages/math` must NOT import React
