@@ -1,0 +1,18 @@
+---
+description: "Тримай user-facing текст Excalidraw у наявному i18n flow, без hardcoded рядків"
+globs: packages/excalidraw/components/**,packages/excalidraw/actions/**,excalidraw-app/components/**,excalidraw-app/share/**,excalidraw-app/data/**
+alwaysApply: false
+---
+
+# I18n і user-facing текст
+
+- User-facing рядки мають жити в наявній i18n-системі через `t()` або `useI18n`, а не як hardcoded текст усередині компонентів.
+- Це стосується кнопок, menu items, tooltips, dialogs, error messages, `aria-*` тексту й collaboration UI copy.
+- Не переписуй вручну generated locale files у `packages/excalidraw/locales/**`, якщо задача не про translation assets.
+- Коли додаєш новий рядок, перевір, що фіча навколо нього вже використовує той самий i18n-патерн і що accessibility-текст теж локалізований.
+
+## How to verify
+
+- Перевір змінені UI-файли на новий hardcoded user-visible текст і винеси його в i18n keys, якщо потрібно.
+- Якщо diff додає `aria-*` labels, tooltips або dialog copy, підтвердь, що вони теж проходять через translation flow.
+- Переконайся, що зміна не редагує locale artifacts вручну, якщо задача явно не стосується перекладів.

@@ -1,0 +1,19 @@
+---
+description: "Тримай reusable editor code, app-only логіку і shared helpers у правильних межах monorepo"
+globs: packages/excalidraw/index.tsx,packages/excalidraw/data/**,packages/excalidraw/components/live-collaboration/**,excalidraw-app/App.tsx,excalidraw-app/collab/**,excalidraw-app/data/**,excalidraw-app/share/**
+alwaysApply: false
+---
+
+# Межі між workspace-шарами
+
+- `excalidraw-app/` це hosted app shell. Sharing flows, Firebase wiring, collaboration bootstrapping та інша app-only поведінка мають залишатися тут.
+- `packages/excalidraw/` це reusable editor library. Клади логіку сюди лише тоді, коли вона потрібна embedders, а не тільки `excalidraw.com`.
+- Якщо логіка перевикористовується ширше за одну фічу, краще винеси її в `packages/common`, `packages/element`, `packages/math` або `packages/utils`, ніж дублювати helper у UI-коді.
+- Не імпортуй `excalidraw-app/**` у package workspaces.
+- Перш ніж підіймати код у `packages/excalidraw/`, перевір, чи це не змінює package contract або bundle surface для downstream consumers.
+
+## How to verify
+
+- Перевір розташування змінених файлів відносно фічі: hosted-app concern чи reusable editor concern.
+- Переглянь нові імпорти й підтвердь, що жоден package-файл не залежить від `excalidraw-app/**`.
+- Якщо в компоненті або app-файлі з’явився дублікат utility-логіки, перевір, чи її не варто винести в один зі shared packages.

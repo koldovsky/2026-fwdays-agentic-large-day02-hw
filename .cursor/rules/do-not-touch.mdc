@@ -1,0 +1,19 @@
+---
+description: "Сприймай compatibility- та infrastructure-sensitive зони Excalidraw як high-risk change areas"
+alwaysApply: false
+---
+
+# Не чіпай без явного наміру
+
+- Не редагуй легковажно `packages/excalidraw/locales/**`. Ці translation artifacts керуються через Crowdin, а не довільними ручними правками.
+- Не змінюй без причини share-link parsing, encryption helpers, room key handling, storage keys або Firebase persistence contracts. Існуючі сцени та collaboration links залежать від backward compatibility.
+- Не перетягуй app-only поведінку з `excalidraw-app/**` у reusable package лише тому, що так локально зручніше.
+- Не змінюй `packages/excalidraw/index.tsx`, `packages/excalidraw/package.json` або export maps, якщо задача явно не включає зміну public API.
+- Не чіпай Vite alias чи build wiring у hosted app, не оцінивши наслідки для package resolution, examples і build output.
+- Не змінюй package manager і не додавай npm/pnpm lockfiles. Цей repo побудований навколо Yarn Classic workspaces.
+
+## How to verify
+
+- Переглянь diff на торкання locales, encryption, share links, Firebase, storage keys, package exports або build config і перевір, що задача справді цього вимагала.
+- Якщо одна з цих зон змінена, вимагай конкретну compatibility-причину, а не просто cleanup або preference.
+- Коли змінюється чутливий файл, перевір, що PR description або коментарі в коді пояснюють migration чи compatibility impact.

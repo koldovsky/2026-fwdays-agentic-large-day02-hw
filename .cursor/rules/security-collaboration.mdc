@@ -1,0 +1,21 @@
+---
+description: "Захищай imported content, collaboration links, encryption flow і Firebase persistence Excalidraw від небезпечних shortcut-ів"
+globs: excalidraw-app/collab/**,excalidraw-app/data/**,excalidraw-app/share/**,packages/excalidraw/data/**,packages/excalidraw/components/live-collaboration/**,packages/excalidraw/components/hyperlink/**
+alwaysApply: false
+---
+
+# Безпека collaboration і imported content
+
+- Сприймай imported `.excalidraw`, library JSON, SVG, embeddable URLs і share-link hash data як недовірений input.
+- Повторно використовуй наявні validation і transformation paths: import/restore helpers, `normalizeSVG`, `toValidURL` та embeddable URL validation. Не йди в raw HTML injection або самописний парсинг без крайньої потреби.
+- Не додавай `dangerouslySetInnerHTML` для imported SVG або user-provided content, якщо задача не про окремо перевірений sanitization path.
+- Поважай CSP-обмеження: не компенсуй їх inline-script shortcut-ами, `eval`-подібними підходами чи HTML-injection workaround-ами для preview/import flows.
+- Не логуйте encryption keys, room keys, decrypted payloads, Firebase tokens або сирі collaboration payloads у console, analytics чи Sentry.
+- Не послаблюй Firebase security boundary на клієнті: не розширюй довільно storage paths, room payload shape або читання/запис так, ніби доступ уже перевірений сервером.
+- Зберігай поточний AES-GCM encryption flow і сумісність share-link/room-key формату, якщо задача явно не включає migration plan.
+
+## How to verify
+
+- Переглянь змінені файли на raw HTML injection, unsafe URL handling, CSP-bypass патерни і debug-логування чутливих collaboration або encryption даних.
+- Якщо зачеплено imported SVG, embeddables або file content, перевір, що код як і раніше проходить через наявні validation/normalization helpers.
+- Якщо змінювався collaboration, share-link або Firebase persistence code, підтвердь обробку malformed input і backward compatibility для вже існуючих сцен та посилань.

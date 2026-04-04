@@ -1,0 +1,19 @@
+---
+description: "Вимагай behavior-focused тести для змін Excalidraw у взаємодіях, state, import-export і collaboration"
+globs: packages/excalidraw/actions/**,packages/excalidraw/components/**,packages/excalidraw/data/**,packages/excalidraw/scene/**,excalidraw-app/collab/**,excalidraw-app/data/**,excalidraw-app/components/**
+alwaysApply: false
+---
+
+# Поведінка потребує тестів
+
+- Excalidraw дуже interaction-heavy. Зміни до tools, shortcuts, selection, pointer behavior, `AppState`, rendering, import/export, persistence або collaboration зазвичай мають їхати разом із тестами.
+- Для reusable editor behavior віддавай перевагу `packages/excalidraw/tests/**` або найближчим `*.test.ts(x)` файлам, що вже покривають цю зону.
+- Для hosted app flows краще використовувати `excalidraw-app/tests/**`, коли поведінка залежить від app shell wiring, а не library internals.
+- Якщо diff чіпає `actions`, `App.tsx`, `LayerUI`, `MobileMenu`, `share`, `collab` або storage code, вважай тести потрібними, якщо тільки зміна не є суто copy/layout.
+- Якщо тест не додано, фінальне пояснення має прямо сказати, чому зміна presentation-only або інакше low risk.
+
+## How to verify
+
+- Порівняй змінену поведінку з найближчими тестами й підтвердь, що важливий шлях покритий.
+- Якщо stateful або interactive path змінився, а тестів немає, вимагай конкретне пояснення.
+- Віддавай перевагу сфокусованим тестам на user-visible behavior, а не поверхневим structural snapshots.

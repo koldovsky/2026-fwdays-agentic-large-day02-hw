@@ -1,0 +1,20 @@
+---
+description: "Дотримуйся реальних TypeScript, import і UI-конвенцій, які вже використовує Excalidraw"
+globs: packages/excalidraw/components/**,packages/excalidraw/hooks/**,packages/excalidraw/actions/**,excalidraw-app/components/**,excalidraw-app/share/**
+alwaysApply: false
+---
+
+# Локальні конвенції Excalidraw
+
+- Наслідуй стиль сусідніх файлів. У репозиторії є і default, і named exports, тому не рефактори файл лише заради "єдиного правильного" стилю.
+- Використовуй `import type`, коли це доречно, і тримай імпорти чисто згрупованими. Репозиторій уже перевіряє `consistent-type-imports` та import ordering через ESLint.
+- Усередині `packages/excalidraw/**` не імпортуй з barrel-пакета `@excalidraw/excalidraw`; використовуй прямі relative imports.
+- Замість raw `jotai` використовуй проєктні wrappers: `editor-jotai` всередині пакета і `app-jotai` у hosted app.
+- Перед створенням нового UI-патерну перевір, чи вже не існує `Button`, `Dialog`, `Island`, `Tooltip`, `Sidebar` або близький helper.
+- Не додавай нову залежність, якщо ту саму потребу вже покривають `packages/common`, `packages/element`, `packages/math` або `packages/utils`.
+
+## How to verify
+
+- Перевір змінені імпорти на `import type`, raw `jotai` і заборонені barrel-імпорти в `packages/excalidraw/**`.
+- Порівняй змінений файл з 1-2 сусідніми компонентами й переконайся, що export style, SCSS usage і структура компонента виглядають природно для цієї зони.
+- Якщо в `package.json` з’явилася нова залежність, перевір, що такої можливості справді немає в monorepo.

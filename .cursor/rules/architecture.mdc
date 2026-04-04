@@ -1,0 +1,20 @@
+---
+description: "Зберігай canvas-first архітектуру Excalidraw і наявний action/state flow редактора"
+globs: packages/excalidraw/actions/**,packages/excalidraw/renderer/**,packages/excalidraw/scene/**,packages/excalidraw/index.tsx,packages/excalidraw/editor-jotai.ts,packages/element/src/**,packages/math/src/**
+alwaysApply: false
+---
+
+# Архітектура редактора
+
+- `packages/excalidraw/` це reusable editor package. Не затягуй туди app-only поведінку з `excalidraw-app/**`.
+- Editor state уже проходить через `AppState`, `UIAppState`, `editor-jotai`, scene helpers і `ActionManager`. Повторно використовуй ці шляхи, а не винаходь паралельний store.
+- Команди редактора мають заходити через наявні actions і `actionManager.executeAction(...)`. Не додавай разові keyboard/menu мутації в довільні компоненти, якщо для цього вже є action flow.
+- Малювання лишається canvas-first. Scene, element і rendering logic мають жити в renderer/scene/element шарах, а не в випадкових DOM wrappers.
+- Зміни в `packages/excalidraw/index.tsx` або інших public API entrypoints вважай контрактними і роби лише навмисно.
+
+## How to verify
+
+- Перевір, що зміни лишилися в правильному workspace і не тягнуть app-only код у `packages/excalidraw/**`.
+- Якщо змінилася поведінка редактора, підтвердь, що вона використовує наявний action або явно обґрунтований новий action, а не прямі мутації з leaf-компонента.
+- Якщо змінювався rendering, переконайся, що логіка реалізована через scene/canvas code, якщо тільки фіча не є справді DOM-only.
+- Якщо змінено public API файл, перевір, що це навмисне рішення, а не побічний ефект реорганізації коду.
