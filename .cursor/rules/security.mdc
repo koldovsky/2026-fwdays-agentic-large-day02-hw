@@ -1,0 +1,30 @@
+---
+description: XSS, user-supplied scene data, SVG/canvas, CSP, and collaboration-related security for Excalidraw
+alwaysApply: true
+---
+
+# Security (Excalidraw-specific)
+
+## Untrusted scene data
+
+- `.excalidraw` / **library JSON** and pasted content can be hostile. **Do not** `eval`, construct `Function`, or inject raw HTML/JS from file contents. Follow existing **restore/parse** paths (`packages/excalidraw` data layer) and keep validation/normalization there.
+- When adding fields to serialized elements, consider **forgery and type confusion**; reject or sanitize unknown shapes consistently with `restore` / reconcile logic.
+
+## SVG, canvas, and DOM
+
+- **Exported or embedded SVG** must not allow script execution or event handlers from user-controlled strings. Align with how the project escapes or strips dangerous SVG features.
+- **innerHTML / dangerouslySetInnerHTML** (if ever required) should remain exceptional, narrowly reviewed, and never fed unchecked user text from scenes or imported files.
+
+## CSP and web surfaces
+
+- The hosted app (`excalidraw-app`) runs under real-world **Content Security Policy** constraints. Avoid patterns that require `'unsafe-inline'` / broad `*` origins unless already established; prefer nonces/hashes where the app already does.
+
+## Collaboration and secrets
+
+- **Collaboration**, Firebase, or E2E features: do not log tokens, keys, or room passwords; follow existing encryption/signing patterns when touching wire formats.
+
+## How to verify
+
+- Exercise **import/paste** of crafted JSON/SVG in a local `yarn start` session and confirm no script execution / unexpected network calls.
+- Run relevant tests: `yarn test:app --watch=false packages/excalidraw/tests/data/` when changing restore/reconcile/security-sensitive parsing.
+- If touching CSP or HTML shell: confirm `excalidraw-app` still loads assets under the project’s documented CSP story (no new inline script dependencies without review).

@@ -1,0 +1,25 @@
+---
+description: Rules for editing the embeddable editor package — React, scene, and public API
+globs: packages/excalidraw/**
+alwaysApply: false
+---
+
+# Module: `packages/excalidraw` (editor package)
+
+## Scope
+
+- Applies to source and tests under `packages/excalidraw/` (`.ts`, `.tsx`, assets colocated with the package). Keep changes aligned with **scene updates**, **App state**, and existing hooks for UI; **pure data/math** helpers should stay thin and delegate to `@excalidraw/element` / `@excalidraw/math` where appropriate.
+
+## UI and performance
+
+- For **React (.tsx)** files: prefer **memoization and stable props** where sibling files already do; the canvas hot path is sensitive. Avoid unnecessary re-renders of large subtrees during drag/resize.
+- **Controlled inputs** and dialogs should match existing accessibility and keyboard shortcuts patterns in neighboring components.
+
+## Boundaries
+
+- Shared **geometry** belongs in `@excalidraw/math`; **element types** in `@excalidraw/element`. Do not embed app-only (`excalidraw-app`) concerns inside package UI.
+
+## How to verify
+
+- `yarn test:app --watch=false packages/excalidraw/tests/` passes (or the narrowest test file you touched).
+- Manual smoke: `yarn start`, open the editor, exercise the feature (create/edit elements) with no console errors related to your change.

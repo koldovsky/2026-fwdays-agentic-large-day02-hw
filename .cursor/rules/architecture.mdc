@@ -1,0 +1,25 @@
+---
+description: Monorepo layout, package boundaries, and rendering/data flow for Excalidraw
+alwaysApply: true
+---
+
+# Architecture
+
+## Monorepo (Yarn workspaces)
+
+- Root `package.json` defines workspaces: `excalidraw-app`, `packages/*`, `examples/*`. Use **Yarn** (`yarn`, `yarn workspace …`); do not introduce npm/pnpm lockfiles or scripts that assume a single-package repo.
+- Library code lives under `packages/`: `@excalidraw/common`, `@excalidraw/element`, `@excalidraw/math`, `@excalidraw/utils`, `@excalidraw/excalidraw`. The embeddable editor and scene logic are primarily in `packages/excalidraw/`; the hosted app shell, env, and build entry are in `excalidraw-app/`.
+
+## Layering
+
+- Prefer **math → element → excalidraw → app**: low-level geometry in `packages/math`, element model/types in `packages/element`, React + canvas/scene in `packages/excalidraw`, routing/hosting in `excalidraw-app`. Avoid importing `excalidraw-app` from `packages/*`.
+- Scene rendering and viewport logic are centered around `packages/excalidraw/scene/` (e.g. `Renderer`, scroll/zoom). Large refactors should preserve the separation between **pure scene math** and **React/UI**.
+
+## State and history
+
+- User-visible document state flows through the Excalidraw React tree and history; follow existing patterns for immutable updates and undo/redo rather than ad-hoc mutable globals.
+
+## How to verify
+
+- From repo root: `yarn test:typecheck` passes after your change.
+- If you moved boundaries between packages: `yarn build:packages` (or full `yarn build`) succeeds and no new circular imports appear (watch for TS/linter cycle warnings).

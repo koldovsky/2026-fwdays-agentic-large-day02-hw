@@ -1,0 +1,27 @@
+---
+description: Vitest, test layout, and Excalidraw-specific testing practices
+alwaysApply: true
+---
+
+# Testing
+
+## Runner and stack
+
+- Tests use **Vitest** (`yarn test`, `yarn test:app`). Root scripts also run `test:typecheck`, `test:code` (ESLint), and `test:other` (Prettier check) — treat them as part of “CI green.”
+- DOM/canvas tests rely on **jsdom** and project setup in `setupTests.ts` / package test helpers; reuse `packages/excalidraw/tests/helpers/*` and patterns from neighboring tests.
+
+## Where to add tests
+
+- Package unit tests: `packages/utils/tests/`, `packages/math/tests/`, etc.
+- Editor integration-style tests: `packages/excalidraw/tests/` (often `*.test.tsx`). Place new files next to similar features (e.g. data/clipboard/export).
+
+## Practices
+
+- Prefer **deterministic** tests: fixed seeds, mocked network/time where the suite already does so.
+- For UI flows, follow existing **queries and helpers** (`tests/helpers`, `tests/queries`) instead of duplicating setup.
+- Snapshot updates (`yarn test:update`) are intentional — only when output changes are expected and reviewed.
+
+## How to verify
+
+- Run `yarn test:app --watch=false` (or `yarn test:all` for full gate: typecheck, eslint, prettier, vitest) from the repo root; all tests pass.
+- For a single file during iteration: `yarn test:app --watch=false packages/excalidraw/tests/<your-test>.tsx`.

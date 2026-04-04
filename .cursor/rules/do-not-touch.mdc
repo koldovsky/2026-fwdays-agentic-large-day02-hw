@@ -1,0 +1,29 @@
+---
+description: Generated artifacts, lockfiles, and stable surfaces that should not change casually
+alwaysApply: true
+---
+
+# Do not touch (without explicit intent)
+
+## Build outputs and generated files
+
+- Do not commit ad-hoc edits under `**/dist/**`, `**/build/**`, or **generated** artifacts produced by `yarn build` / package build scripts. Fix sources and rebuild instead.
+- **WASM / subset pipelines** (e.g. HarfBuzz/woff2 under `packages/excalidraw/subset/`) and scripts in `scripts/` that feed builds: change only with a clear build/regeneration story.
+
+## Lockfiles and install discipline
+
+- **Do not replace** `yarn.lock` with another package manager’s lockfile. Dependency changes should stay consistent with **Yarn v1** workspace workflows.
+
+## Public API and consumers
+
+- Avoid breaking **`package.json` `exports`** for published packages (`@excalidraw/excalidraw`, etc.) without a semver-conscious plan and changelog impact.
+- **Embedded / examples** under `examples/*` rely on stable import paths — do not rename entrypoints casually.
+
+## Locale and assets
+
+- Broad edits to **locale JSON** or **font/binary assets** without i18n/build review can break CI (`locales-coverage` scripts). Touch only what your task requires.
+
+## How to verify
+
+- `git status` shows no accidental `dist/` or unrelated lockfile churn.
+- `yarn build:packages` / `yarn build` still completes after your change if you touched build-adjacent code.
