@@ -118,7 +118,64 @@ Rules enforced:
 
 ### 6. Add i18n keys
 
-Add translation keys to `packages/excalidraw/locales/en.json`. Reuse existing keys from `labels.*` or `stats.*` when applicable.
+Add translation keys to `packages/excalidraw/locales/en.json`. Every new component MUST have these i18n keys:
+
+#### Required keys
+
+| Key | Purpose | Example |
+|-----|---------|---------|
+| `{section}.title` | Panel/section heading | `"stats.visualProperties": "Visual properties"` |
+| `labels.{componentName}` | Component label for UI references | `"labels.elementCoordinates": "Element coordinates"` |
+| `toolBar.{componentName}` | Tooltip if component has a toolbar trigger | `"toolBar.elementProps": "Element properties"` |
+
+#### Per-property keys (if the component displays element properties)
+
+| Key | Purpose | Example |
+|-----|---------|---------|
+| `labels.{property}` | Property label | `"labels.strokeWidth": "Stroke width"` |
+| `labels.{property}_{value}` | Enum value display | `"labels.fillStyle_hachure": "Hachure"` |
+
+#### Reusable existing keys (check before adding new ones)
+
+```json
+"labels.stroke"        — Stroke color
+"labels.background"    — Background color
+"labels.fill"          — Fill style
+"labels.strokeWidth"   — Stroke width
+"labels.strokeStyle"   — Stroke style
+"labels.sloppiness"    — Roughness/sloppiness
+"labels.opacity"       — Opacity
+"labels.locked"        — Locked state
+"stats.width"          — Width
+"stats.height"         — Height
+"stats.angle"          — Angle
+```
+
+#### Example: adding keys for a new ElementPropertiesPanel
+
+```json
+{
+  "stats": {
+    "visualProperties": "Visual properties"
+  },
+  "labels": {
+    "fillStyle_solid": "Solid",
+    "fillStyle_hachure": "Hachure",
+    "fillStyle_crossHatch": "Cross-hatch",
+    "fillStyle_zigzag": "Zigzag",
+    "strokeStyle_solid": "Solid",
+    "strokeStyle_dashed": "Dashed",
+    "strokeStyle_dotted": "Dotted"
+  }
+}
+```
+
+#### Validation checklist
+
+1. Every user-visible string uses `t("key")` — NO hardcoded strings
+2. All new keys are added to `packages/excalidraw/locales/en.json`
+3. Existing keys from `labels.*` / `stats.*` are reused where applicable
+4. Key names follow the `{section}.{camelCaseName}` convention
 
 ### 7. Integrate
 
