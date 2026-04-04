@@ -1,0 +1,30 @@
+---
+description: Generated artifacts, lockfiles, and stable surfaces that should not change casually
+alwaysApply: true
+---
+
+# Do not touch (without explicit intent)
+
+## Build outputs and generated files
+
+- Do not commit ad-hoc edits under `**/dist/**`, `**/build/**`, or **generated** artifacts produced by `yarn build` / package build scripts. Fix sources and rebuild instead.
+- **WASM / subset pipelines** (e.g. HarfBuzz/woff2 under `packages/excalidraw/subset/`) and scripts in `scripts/` that feed builds: change only with a clear build/regeneration story.
+
+## Lockfiles and install discipline
+
+- **Do not replace** `yarn.lock` with another package manager’s lockfile. Dependency changes should stay consistent with **Yarn v1** workspace workflows.
+
+## Public API and consumers
+
+- Avoid breaking **`package.json` `exports`** for published packages (`@excalidraw/excalidraw`, etc.) without a semver-conscious plan and changelog impact.
+- **Embedded / examples** under `examples/*` rely on stable import paths — do not rename entrypoints casually.
+
+## Locale and assets
+
+- Broad edits to **locale JSON** or **font/binary assets** without i18n/build review can break CI (`locales-coverage` scripts). Touch only what your task requires.
+
+## How to verify
+
+- **Clean tree**: `git status` shows no accidental commits under `dist/`, `build/`, or wholesale `yarn.lock` rewrites unrelated to the task.
+- **Build still works**: If you edited sources that feed `yarn build` or `yarn build:packages`, those commands complete; if you only touched docs/rules, at least `yarn test:typecheck` still passes.
+- **Rule is working** when reviewers see minimal diffs to generated/vendor surfaces and no surprise changes to `package.json` `exports` or example entrypoints without an explicit API/version story.

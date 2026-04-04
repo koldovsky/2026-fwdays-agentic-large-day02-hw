@@ -1,0 +1,28 @@
+---
+description: TypeScript, React, ESLint/Prettier, and naming conventions for this monorepo
+alwaysApply: true
+---
+
+# Conventions
+
+## Tooling
+
+- **TypeScript** is the source of truth; keep types aligned with public exports under `packages/*/package.json` `exports` / `types`.
+- **ESLint** uses `@excalidraw/eslint-config`; run `yarn test:code` before large PRs. **Prettier** uses `@excalidraw/prettier-config`; use `yarn fix:other` / Prettier for formatting.
+- **Vite** drives dev/build for the app and packages in this repo; follow existing patterns for env and bundling in `excalidraw-app` / package `vite.config` files—do not assume Create React App or Webpack.
+- Match existing **import style** (path aliases vs relative) in the file you edit; do not rewrite unrelated imports.
+
+## React and files
+
+- Prefer **functional components** and hooks consistent with surrounding code in `packages/excalidraw`.
+- Co-locate tests under `packages/*/tests/` or `*.test.ts(x)` next to the module, following the nearest existing pattern.
+
+## Naming
+
+- Use clear, domain names (`App`, `scene`, `element`, `restore`, …) consistent with Excalidraw terminology. Avoid abbreviations unless already used in the file.
+
+## How to verify
+
+- **Style gate**: `yarn test:code` (ESLint, max warnings 0) and `yarn test:typecheck` pass; `yarn test:other` shows no Prettier drift on touched files.
+- **Conventions followed**: New code uses the same React/TS patterns as neighboring files (hooks, file naming, test placement) and **Yarn-only** scripts from root `package.json`.
+- **Rule is working** when CI-equivalent commands above succeed and a diff shows no drive-by reformatting of unrelated files.
