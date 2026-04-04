@@ -1,0 +1,30 @@
+---
+description: "Math package purity constraints — apply when editing @excalidraw/math"
+globs: "packages/math/**/*.ts"
+alwaysApply: false
+---
+
+# Math Package Purity
+
+## Context
+
+`@excalidraw/math` is a self-contained, pure math library used by all other packages for geometry calculations (points, vectors, curves, ellipses, polygons). It must remain side-effect-free and dependency-minimal so it can be tested in isolation and reused without pulling in DOM, React, or canvas dependencies.
+
+## Rule
+
+- All functions MUST be pure — same inputs produce same outputs, no mutations, no side effects
+- NEVER mutate input parameters — always return new values (new tuples, new points, new vectors)
+- NEVER import from `@excalidraw/element`, `@excalidraw/excalidraw`, or any UI/DOM package — only `@excalidraw/common` is allowed
+- NEVER add browser or Node.js API calls (`document`, `window`, `console`, `fs`, `fetch`)
+- NEVER add third-party dependencies — implement algorithms directly using native `Math.*` operations
+- Use branded types (`Radians`, `Degrees`, `GlobalPoint`, `LocalPoint`, `Vector`) for type safety — DO NOT use plain `number` or `number[]` for geometric values
+- Use generic constraints (`<P extends GlobalPoint | LocalPoint>`) to preserve coordinate space semantics
+- Respect the `PRECISION` constant (`10e-5`) for floating-point equality checks — NEVER compare floats with `===`
+- Colocate tests in `packages/math/tests/` following the `{module}.test.ts` naming pattern
+
+## How to verify
+
+1. Confirm no new imports from packages other than `@excalidraw/common`
+2. Confirm no `let` mutations on input parameters — only local variables and return values
+3. Run `yarn vitest packages/math/` — all math tests pass
+4. Run `yarn test:typecheck` — no type errors, branded types enforced

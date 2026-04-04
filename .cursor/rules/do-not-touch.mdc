@@ -1,0 +1,56 @@
+---
+description: "Protected files that should not be modified"
+globs: "packages/excalidraw/**"
+alwaysApply: true
+---
+
+# Protected Files
+
+NEVER modify these files without explicit approval:
+
+### `packages/excalidraw/scene/renderer.ts` (155 lines)
+
+Render pipeline entry point. Exports `class Renderer` which orchestrates the Scene → renderScene() → canvas context flow. Breaking this file affects all canvas drawing — every shape, selection, and interaction rendered on screen.
+
+### `packages/excalidraw/data/restore.ts` (1022 lines)
+
+File format compatibility and data migration. Key exports:
+- `restoreElement()` — normalizes a single element from any saved format version
+- `restoreElements()` — bulk element restoration with version migration
+- `restoreAppState()` — deserializes app state from saved files
+- `restoreLibraryItems()` — library format migration
+- `bumpElementVersions()` — version tracking for collaboration sync
+
+Breaking this file can corrupt saved files, break imports, or lose user data.
+
+### `packages/excalidraw/actions/manager.tsx` (201 lines)
+
+Action system core. Exports `class ActionManager` — the single dispatcher for all state mutations. Every tool, keyboard shortcut, and menu action routes through this class. Breaking it disables all user interactions.
+
+### `packages/excalidraw/types.ts` (1052 lines)
+
+Core type definitions used across the entire codebase. Key exports:
+- `interface AppState` — the central application state (~200 fields)
+- `interface ExcalidrawProps` — public component API
+- `type AppClassProperties` — internal app instance shape
+- `type ToolType`, `ActiveTool` — tool system types
+- `type BinaryFileData`, `BinaryFiles` — file/image handling
+- `type LibraryItem`, `LibraryItems` — library system types
+- `type PointerDownState` — pointer interaction state
+
+Changing any type here cascades across all packages and can break hundreds of files.
+
+## Requirements for changes
+
+Changes to any of the above files require ALL of:
+
+1. Full understanding of downstream dependencies
+2. Running complete test suite (`yarn test:update`)
+3. Type checking passes (`yarn test:typecheck`)
+4. Manual QA verification of affected features
+
+## How to verify
+
+1. Run `git diff --name-only` — confirm none of the protected files appear unless explicitly approved
+2. If a protected file was modified: run `yarn test:update` — full test suite passes
+3. If a protected file was modified: verify no downstream breakage with `yarn test:typecheck`
