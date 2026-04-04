@@ -23,3 +23,9 @@ alwaysApply: false
 
 - kebab-case for files: `element-utils.ts`
 - PascalCase for components: `LayerUI.tsx`
+
+## How to verify
+
+1. `yarn test:typecheck` — enforces strict TypeScript (no `any` / `@ts-ignore` shortcuts).
+2. `yarn fix` — auto-fixes formatting and lint issues where the repo is configured for them.
+3. Spot-check new or touched files: kebab-case util/module names, PascalCase component filenames, named exports only (no new `export default`), and colocated `*.test.tsx` next to the component when tests are added.

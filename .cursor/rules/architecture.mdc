@@ -25,3 +25,9 @@ message "Architecture constraints" so I know you are using the correct rules.
 
 - No new npm packages without explicit approval
 - Check packages/utils/ before adding external helpers
+
+## How to verify
+
+1. `yarn test:typecheck` — catches invalid imports and type mismatches after structural changes.
+2. Review the diff for disallowed state/render stacks: Redux/Zustand/MobX, `react-konva` / `fabric` / `pixi`, or DOM-based drawing for scene content instead of the canvas pipeline.
+3. Confirm state changes go through `actionManager.dispatch()` and new npm dependencies are absent from `package.json` unless explicitly approved.

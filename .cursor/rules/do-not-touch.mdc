@@ -18,3 +18,8 @@ Changes to protected files require:
 1. Full understanding of dependencies
 2. Running complete test suite
 3. Manual QA verification
+
+## How to verify
+
+1. In PR or before push: confirm the changed file list does **not** include protected paths unless the task explicitly approved editing them.
+2. If a protected file did change: run the full test suite (e.g. `yarn test:update` per project workflow) and perform manual QA on save/load, actions, and rendering as appropriate to the change.

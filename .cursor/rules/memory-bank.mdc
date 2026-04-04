@@ -7,6 +7,11 @@ alwaysApply: true
 
 This project uses the **Memory Bank** at `docs/memory/` for persistent, versioned context.
 
-After work taht materially affects behavior, structure, tooling, or conventions, follow **memory-bank-update**: `.cursor/skills/memory-bank-update/SKILL.md`.
+After work that materially affects behavior, structure, tooling, or conventions, follow **memory-bank-update**: `.cursor/skills/memory-bank-update/SKILL.md`.
 
 Skip Memory Bank updates for trivial typos or tiny bugfixes unless they alter documented constraints or behavior.
+
+## How to verify
+
+1. After substantive work, check `git diff` / `git status`: when behavior, structure, tooling, or conventions changed, `docs/memory/` should reflect it (per `.cursor/skills/memory-bank-update/SKILL.md`).
+2. Open the updated memory files and confirm `projectbrief.md`, `techContext.md`, `systemPatterns.md`, `activeContext.md`, and `progress.md` stay consistent with the change — no stale claims or missing milestones.
