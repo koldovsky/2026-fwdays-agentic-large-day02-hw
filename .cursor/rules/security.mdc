@@ -22,6 +22,7 @@ alwaysApply: true
 ## Collaboration and secrets
 
 - **Collaboration**, Firebase, or E2E features: do not log tokens, keys, or room passwords; follow existing encryption/signing patterns when touching wire formats.
+- **`excalidraw-app`** uses **Firebase** (Firestore/Storage) via `excalidraw-app/data/firebase.ts`. Treat **FIREBASE_CONFIG** / env-based config as sensitive; never hardcode API keys in source or commit real production credentials. Changes to storage paths or rules must stay consistent with **least privilege** (review server-side security rules separately from client code).
 
 ## How to verify
 
