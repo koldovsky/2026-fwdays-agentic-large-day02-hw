@@ -1,0 +1,65 @@
+---
+description: "Testing conventions — apply when writing or modifying test files"
+globs: "**/*.test.ts,**/*.test.tsx"
+alwaysApply: false
+---
+
+# Testing Conventions
+
+## Context
+
+The project uses Vitest with jsdom environment and has established test utilities (`API`, `UI`, `Pointer`, `Keyboard` helpers). Tests must be consistent across all packages and leverage existing infrastructure rather than reinventing patterns.
+
+## Rule
+
+### Framework & Setup
+
+- Use Vitest — NEVER use Jest APIs or install Jest dependencies
+- Globals are enabled (`describe`, `it`, `expect`, `vi` available without imports)
+- Use `vi.fn()`, `vi.mock()`, `vi.spyOn()` for mocking — NEVER use manual stubs when Vitest utilities exist
+
+### File Organization
+
+- Place tests in `packages/{package}/tests/` directory — NOT colocated with source files
+- File naming: `{feature}.test.ts` or `{feature}.test.tsx`
+- Snapshots go in `__snapshots__/` subdirectory (auto-generated)
+
+### Test Helpers — Use What Exists
+
+- Use `API.createElement()` for element creation — NEVER construct element objects manually
+- Use `API.setSelectedElements()`, `API.setElements()`, `API.updateScene()` for state setup
+- Use `Keyboard.keyPress()`, `Keyboard.withModifierKeys()` for keyboard events
+- Use `Pointer.down()`, `Pointer.up()`, `Pointer.click()`, `Pointer.drag()` for pointer events
+- Use `UI.clickTool()` for tool selection
+- Use `render()` from `test-utils.ts` for component rendering — it handles canvas initialization
+- Use `mockThrottleRAF()` from helpers when testing throttled rendering
+- Helpers location: `packages/excalidraw/tests/helpers/{api,ui,mocks,polyfills}.ts`
+
+### Writing Tests
+
+- Structure: `describe("feature")` → `it("should do X when Y")`
+- Use `data-testid` attributes for DOM queries — NEVER query by class names or DOM structure
+- Use `toCloselyEqualPoints()` custom matcher for floating-point geometry comparisons — NEVER compare floats with `toEqual()`
+- Access app state via `window.h` test hook — NEVER import App internals directly in tests
+- Run `beforeEach` setup with `await render()` when testing UI components
+
+### Snapshots
+
+- Run `yarn test:update` to update snapshots after intentional changes
+- AVOID snapshot testing for simple value assertions — use explicit `toEqual()`, `toBe()` instead
+- Use snapshots for complex DOM structures and serialized state where manual assertions would be brittle
+- Review snapshot diffs carefully — DO NOT blindly update large snapshots
+
+### What NOT To Do
+
+- NEVER mock modules that can be tested with real implementations — prefer integration over isolation
+- NEVER skip or disable tests with `it.skip` or `describe.skip` without a tracking comment explaining why
+- NEVER add `sleep()` or timing-based waits — use Vitest's async utilities or `vi.advanceTimersByTime()`
+- NEVER test implementation details (internal state shape, private methods) — test behavior through public APIs
+
+## How to verify
+
+1. `yarn test:update` — all tests pass, no unintended snapshot changes
+2. `yarn test:typecheck` — test files have no type errors
+3. New tests use helpers from `tests/helpers/` — no manual element construction or raw DOM events
+4. No new `it.skip` or `describe.skip` without explanation
