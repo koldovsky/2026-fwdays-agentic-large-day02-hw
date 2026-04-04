@@ -11,11 +11,11 @@ import type { AppClassProperties, AppState } from "../../types";
 import Angle from "./Angle";
 import Collapsible from "./Collapsible";
 import Dimension from "./Dimension";
+import { ElementCoordinates } from "./ElementCoordinates";
 import MultiAngle from "./MultiAngle";
 import MultiDimension from "./MultiDimension";
 import MultiFontSize from "./MultiFontSize";
 import MultiPosition from "./MultiPosition";
-import Position from "./Position";
 import { StatsRow, StatsRows } from "./StatsLayout";
 import FontSize from "./FontSize";
 
@@ -104,24 +104,12 @@ export const ElementPropertiesPanel = ({
                   : t(`element.${singleElement.type}`)}
               </StatsRow>
 
-              <StatsRow>
-                <Position
-                  element={singleElement}
-                  property="x"
-                  elementsMap={elementsMap}
-                  scene={scene}
-                  appState={appState}
-                />
-              </StatsRow>
-              <StatsRow>
-                <Position
-                  element={singleElement}
-                  property="y"
-                  elementsMap={elementsMap}
-                  scene={scene}
-                  appState={appState}
-                />
-              </StatsRow>
+              <ElementCoordinates
+                element={singleElement}
+                elementsMap={elementsMap}
+                scene={scene}
+                appState={appState}
+              />
               <StatsRow>
                 <Dimension
                   property="width"
