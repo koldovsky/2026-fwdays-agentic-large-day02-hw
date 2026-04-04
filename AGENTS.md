@@ -53,6 +53,7 @@ Run from the **repository root** unless using `yarn --cwd <path>`.
 - Match **import style and file layout** of neighboring files in the same package.
 - **Naming**: Use domain terms already present (`App`, `scene`, `element`, `restore`). Avoid new abbreviations unless consistent with the file.
 - **PR workflow**: Keep changes scoped; run `yarn test:typecheck` and relevant tests before pushing. Prefer package `exports` and public types when exposing APIs.
+- **Workshop / graded PR (CodeRabbit)**: Use a clear PR title (e.g. `Day 2: <participant name> — Workshop Assignment` or equivalent in Ukrainian) and a non-empty description so review and pre-merge checks can run.
 - **i18n**: Locale files and coverage scripts are sensitive; only change strings when the task requires it.
 
 ## Do-Not-Touch / Constraints
