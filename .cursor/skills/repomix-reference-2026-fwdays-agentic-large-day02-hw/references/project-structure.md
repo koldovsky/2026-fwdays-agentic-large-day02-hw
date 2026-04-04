@@ -1,6 +1,34 @@
 # Directory Structure
 
-```
+Generated listing of repository paths (line counts are approximate from when the file was produced). Use the **key modules** section below for Excalidraw-oriented navigation; the fence is a complete tree for search and tooling.
+
+## Key modules
+
+### Editor & canvas (`packages/excalidraw/`)
+
+- `packages/excalidraw/components/App.tsx` — 🎨 Main canvas component (core editor UI, tools, and scene wiring).
+- `packages/excalidraw/index.tsx` — Public React entry for the published `@excalidraw/excalidraw` package.
+- `packages/excalidraw/types.ts` — Core editor types (e.g. `AppState`); high-impact surface—follow repo guidance before changing.
+
+### Element system / rendering (`packages/element/`)
+
+- `packages/element/src/binding.ts` — 📝 Element system / Rendering (arrow/element bindings).
+- `packages/element/src/renderElement.ts` — 📝 Element system / Rendering (canvas draw path per element type).
+
+### Collaboration & hosted app (`excalidraw-app/`)
+
+- `excalidraw-app/collab/Collab.tsx` — 🔄 Collaboration (live session / sync in the full web app).
+- `excalidraw-app/index.tsx` — Vite client entry: mounts `ExcalidrawApp` and registers the PWA service worker.
+
+### Shared packages
+
+- `packages/common/` — Cross-cutting constants, colors, and shared hooks/utilities used by the editor and app.
+- `packages/math/` — Geometry primitives (points, curves, vectors) for the canvas pipeline.
+- `packages/utils/` — Bbox, export, and spatial helpers built on `@excalidraw/math`.
+
+## Full tree
+
+```text
 .coderabbit.yaml (234 lines)
 .codesandbox/Dockerfile (5 lines)
 .codesandbox/tasks.json (50 lines)
