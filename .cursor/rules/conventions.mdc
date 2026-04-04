@@ -23,3 +23,10 @@ alwaysApply: false
 
 - kebab-case for files: `element-utils.ts`
 - PascalCase for components: `LayerUI.tsx`
+
+## How to verify
+
+1. Run `yarn test:typecheck` — no new type errors from the change.
+2. Run `yarn fix` (or project-standard lint/format) on touched files — no unintended style violations remain.
+3. New React components use **functional** components and **named** exports; grep new files for `export default` in shared package UI — should be absent for newly added components per this rule (legacy files may predate the rule).
+4. New tests use `*.test.ts` / `*.test.tsx` and Vitest (`vi`), not Jest — see also `testing.mdc`.

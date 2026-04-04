@@ -1,9 +1,8 @@
 ---
-description: "Architecture constraints for Excalidraw"
-globs: packages/excalidraw/**
+description: "Excalidraw editor architecture — actionManager, AppState, canvas pipeline, dependency boundaries"
+globs: "packages/excalidraw/**/*.ts,packages/excalidraw/**/*.tsx"
 alwaysApply: false
 ---
-
 When you are creating any code with this rule you must output to chat message "Architecture constraints for Excalidraw" in current folder" so I know you are using the correct rules.
 
 # Excalidraw Architecture
@@ -24,3 +23,10 @@ When you are creating any code with this rule you must output to chat message "A
 
 - No new npm packages without explicit approval
 - Check packages/utils/ before adding external helpers
+
+## How to verify
+
+1. Run `yarn test:typecheck` — project still typechecks after the change.
+2. Search the diff for forbidden state libraries: e.g. `redux`, `zustand`, `mobx` — none should appear for editor/document state unless explicitly approved.
+3. Search for forbidden canvas/DOM drawing stacks in new code: `react-konva`, `fabric`, `pixi` — should not be introduced.
+4. Confirm editor mutations go through existing **action** / **actionManager** flows; grep for ad-hoc global singletons that replace `AppState` patterns when touching editor logic.

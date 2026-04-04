@@ -31,3 +31,10 @@ Structured markdown in `docs/memory/` is the **only** cross-session project memo
 - Facts must match **source code / repo** — no invented details.
 - Prefer headings, short tables, bullets.
 - **Do not delete** MemoryBank files; edit in place only.
+
+## How to verify
+
+1. After a substantive change, open `docs/memory/activeContext.md` — it should reflect current focus and rough git/state-of-work accuracy.
+2. If architecture, tooling, product behavior, or a notable decision changed, the matching file (`systemPatterns.md`, `techContext.md`, `productContext.md`, or `decisionLog.md`) should have a short, factual update (not invented details).
+3. For task closure, `docs/memory/progress.md` should list completed steps when the team uses it for tracking.
+4. No MemoryBank file exceeds **200 lines** after edits; trim stale content instead of growing unbounded.

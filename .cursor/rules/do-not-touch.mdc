@@ -18,3 +18,9 @@ Changes to protected files require:
 1. Full understanding of dependencies
 2. Running complete test suite
 3. Manual QA verification
+
+## How to verify
+
+1. Inspect the change list: none of `packages/excalidraw/scene/renderer.ts`, `packages/excalidraw/data/restore.ts`, `packages/excalidraw/actions/manager.ts`, `packages/excalidraw/types.ts` appear **unless** explicit approval and the checklist above are satisfied.
+2. If those files changed, confirm `yarn test --watch=false` (or full CI equivalent) was run and results recorded in the PR/description.
+3. For restore/format behavior, confirm manual QA on open/import/export round-trips when `restore.ts` is touched.

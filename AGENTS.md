@@ -1,5 +1,18 @@
 # AGENTS.md
 
+## Project Overview
+
+This repository is the **[Excalidraw](https://github.com/excalidraw/excalidraw)** monorepo: an infinite canvas diagram editor shipped as an npm library (`@excalidraw/excalidraw`) and as the full web app (excalidraw.com). Development splits between shared packages, the editor component library, and the application shell. Use **Yarn** workspaces for installs and scripts (not npm or pnpm for primary workflow).
+
+## Tech Stack
+
+- **UI:** React
+- **Language:** TypeScript (strict)
+- **App dev server / build:** Vite (`excalidraw-app/`)
+- **Library build:** esbuild (`packages/*`)
+- **Monorepo:** Yarn workspaces
+- **Tests:** Vitest (jsdom), Testing Library, shared helpers under `packages/excalidraw/tests/`
+
 ## Project Structure
 
 Excalidraw is a **monorepo** with a clear separation between the core library and the application:
@@ -9,15 +22,7 @@ Excalidraw is a **monorepo** with a clear separation between the core library an
 - **`packages/`** - Core packages: `@excalidraw/common`, `@excalidraw/element`, `@excalidraw/math`, `@excalidraw/utils`
 - **`examples/`** - Integration examples (NextJS, browser script)
 
-## Development Workflow
-
-1. **Package Development**: Work in `packages/*` for editor features
-2. **App Development**: Work in `excalidraw-app/` for app-specific features
-3. **Testing**: Always run `yarn test:update` before committing
-4. **Type Safety**: Use `yarn test:typecheck` to verify TypeScript
-
-## Development Commands
-
+## Key Commands
 
 <CodeBlockWrapper>
 
@@ -29,14 +34,40 @@ yarn fix             # Auto-fix formatting and linting issues
 
 </CodeBlockWrapper>
 
-## Architecture Notes
+Typical workflow: run `yarn test:update` before committing; use `yarn test:typecheck` when touching types.
 
-### Package System
+## Architecture
 
-- Uses Yarn workspaces for monorepo management
-- Internal packages use path aliases (see `vitest.config.mts`)
-- Build system uses esbuild for packages, Vite for the app
-- TypeScript throughout with strict configuration
+- **Package system:** Yarn workspaces; path aliases for internal packages (see `vitest.config.mts`).
+- **Build:** esbuild for packages, Vite for the app.
+- **Editor state:** Custom action pipeline (`actionManager`) — not Redux/Zustand for core editor state; canvas via 2D rendering pipeline (`Scene` → canvas), not React DOM for drawing.
+
+More detail in `.cursor/rules/architecture.mdc` and `docs/memory/` (MemoryBank) when maintained.
+
+## Conventions
+
+- **Package work:** Prefer `packages/*` for editor features; `excalidraw-app/` for app-only behavior.
+- **Tests:** Vitest globals + `vi` for mocks; use project test helpers — see `.cursor/rules/testing.mdc`.
+- **Formatting / lint:** `yarn fix` before PRs when applicable.
+- **Types:** Keep changes type-safe; run `yarn test:typecheck` after non-trivial edits.
+
+## Do-Not-Touch / Constraints
+
+Do **not** modify these without explicit approval, full dependency understanding, full test run, and (for `restore.ts`) manual import/export QA:
+
+- `packages/excalidraw/scene/renderer.ts` — render pipeline
+- `packages/excalidraw/data/restore.ts` — file format compatibility
+- `packages/excalidraw/actions/manager.ts` — action system
+- `packages/excalidraw/types.ts` — core types
+
+See `.cursor/rules/do-not-touch.mdc` for verification steps.
+
+## Development Workflow
+
+1. **Package Development**: Work in `packages/*` for editor features
+2. **App Development**: Work in `excalidraw-app/` for app-specific features
+3. **Testing**: Always run `yarn test:update` before committing
+4. **Type Safety**: Use `yarn test:typecheck` to verify TypeScript
 
 # MemoryBank
 
