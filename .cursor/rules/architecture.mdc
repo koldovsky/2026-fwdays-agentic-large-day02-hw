@@ -22,3 +22,10 @@ alwaysApply: false
 
 - No new npm packages without explicit approval
 - Check packages/utils/ before adding external helpers
+
+## How to verify
+
+1. Run `yarn test:typecheck` after structural or import changes in `packages/excalidraw/`.
+2. Search new or changed code for disallowed state/render stacks (e.g. `redux`, `zustand`, `mobx`, `react-konva`, `fabric`, `pixi`) unless the change is an explicit, approved exception.
+3. Confirm state mutations in the editor still go through the action system (e.g. `actionManager.dispatch` / existing action patterns), not ad-hoc global stores.
+4. If you add or bump dependencies, confirm `package.json` / workspace changes were reviewed for approval and that `yarn` install succeeds cleanly.

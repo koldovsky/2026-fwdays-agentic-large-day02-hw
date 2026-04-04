@@ -23,3 +23,9 @@ alwaysApply: false
 
 - kebab-case for files: `element-utils.ts`
 - PascalCase for components: `LayerUI.tsx`
+
+## How to verify
+
+1. Run `yarn test:typecheck` to catch strict TypeScript violations (`any`, bad imports, prop types).
+2. Run `yarn fix` (or the repo’s lint/format command) on touched files and ensure no new lint errors remain.
+3. For new or renamed components under `packages/`, confirm a colocated `ComponentName.test.tsx` exists when the component warrants tests, matching [testing.mdc](.cursor/rules/testing.mdc).
