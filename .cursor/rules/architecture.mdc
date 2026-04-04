@@ -8,9 +8,10 @@ alwaysApply: false
 
 ## State Management
 
-- Custom state via actionManager — NOT Redux/Zustand/MobX
-- State updates: actionManager.dispatch() ONLY
-- State type: AppState (packages/excalidraw/types.ts)
+- Primary editor state: `AppState` on `App` (class component) — dispatched through `actionManager`; NOT Redux/Zustand/MobX
+- Discrete command results: `actionManager.executeAction()` → `ActionResult` → `App.syncActionResult`
+- Scoped UI state: Jotai atoms via `editor-jotai.ts` (`EditorJotaiProvider`, `editorJotaiStore`) — acceptable for sidebar docking, library open/close, eye-dropper, dialogs, etc.
+- State type: `AppState` (`packages/excalidraw/types.ts` — see [do-not-touch.mdc](.cursor/rules/do-not-touch.mdc))
 
 ## Rendering
 
@@ -21,7 +22,8 @@ alwaysApply: false
 ## Dependencies
 
 - No new npm packages without explicit approval
-- Check packages/utils/ before adding external helpers
+- Check `packages/utils/` (`@excalidraw/utils`) before adding external helpers
+- Protected files in [do-not-touch.mdc](.cursor/rules/do-not-touch.mdc) apply within this glob's scope
 
 ## How to verify
 

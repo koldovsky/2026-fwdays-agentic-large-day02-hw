@@ -9,6 +9,7 @@ alwaysApply: false
 ## Components
 
 - Functional components + hooks ONLY (no class components)
+  - **Exception:** `packages/excalidraw/components/App.tsx` is a class component by design; do not convert it.
 - Props type name: `{ComponentName}Props` (`interface` or `type`—see TypeScript section)
 - Named exports only (no default exports)
 - Colocated tests: `ComponentName.test.tsx`

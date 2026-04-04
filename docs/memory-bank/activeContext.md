@@ -2,7 +2,7 @@
 
 **Purpose:** Single place for *current* focus. Update this when the team’s priority changes.
 
-**As of last Memory Bank sync:** no feature branch or ticket id is encoded in the repo; this section is inferred from repository layout and recent `docs/memory/` activity.
+**As of last Memory Bank sync:** no feature branch or ticket id is encoded in the repo; this section is inferred from repository layout and recent `docs/memory-bank/` activity.
 
 ---
 
@@ -17,7 +17,7 @@
 
 ### 1. Memory Bank and documentation hygiene
 
-- Maintain **`docs/memory/`** as the lightweight source of truth for product context, progress, and decisions.
+- Maintain **`docs/memory-bank/`** as the lightweight source of truth for product context, progress, and decisions.
 - Avoid duplicating long architectural narratives: **`systemPatterns.md`** already covers `packages/excalidraw` layout and `App` state split; link there instead of copying.
 
 ### 2. Where product behavior is implemented
@@ -55,7 +55,7 @@
 
 ## Next steps
 - [ ] Перевірити та зафіксувати відмінності цього форку від upstream Excalidraw, які потрібно зберігати.
-- [ ] Після кожного суттєвого merge оновлювати `docs/memory/progress.md` відповідно до фактичної поведінки.
+- [ ] Після кожного суттєвого merge оновлювати `docs/memory-bank/progress.md` відповідно до фактичної поведінки.
 
 ---
 

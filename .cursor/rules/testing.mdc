@@ -1,6 +1,6 @@
 ---
 description: "Applies when editing Vitest tests (*.test.ts/tsx) or root setupTests.ts — stack, commands, placement, and Excalidraw test patterns."
-globs: "**/*.test.ts,**/*.test.tsx,setupTests.ts"
+globs: **/*.test.ts,**/*.test.tsx,setupTests.ts
 alwaysApply: false
 ---
 
