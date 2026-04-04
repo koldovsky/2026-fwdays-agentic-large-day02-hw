@@ -2,14 +2,15 @@
 
 ## Project Overview
 
-Excalidraw is a virtual whiteboard for sketching diagrams and hand-drawn notes. This repository is the **open-source monorepo**: the embeddable editor lives in `packages/excalidraw`, shared libraries in `packages/common`, `packages/element`, `packages/math`, and `packages/utils`, and the full web application (hosting, env, build entry) in `excalidraw-app`. Agents should prefer **Yarn** and workspace-aware commands from the repo root.
+Excalidraw is a virtual whiteboard for sketching diagrams and hand-drawn notes. This repository is the upstream **open-source monorepo** for the project. The embeddable editor lives in `packages/excalidraw`; shared libraries are under `packages/common`, `packages/element`, `packages/math`, and `packages/utils`. The full web application (hosting, env, and build entry) lives in `excalidraw-app`. Contributors and coding agents should use **Yarn** and workspace-aware commands from the repository root—**not** npm or pnpm as the default workflow.
 
 ## Tech Stack
 
-- **Language**: TypeScript across packages and app.
-- **UI**: React (functional components, hooks); Vite for bundling and dev.
-- **Monorepo**: Yarn **v1** workspaces (`package.json` `workspaces`); do not assume npm or pnpm as the primary workflow.
-- **Tests**: Vitest, with jsdom and project helpers under `packages/excalidraw/tests/`.
+- **UI**: **React** (functional components, hooks).
+- **Language**: **TypeScript** across packages and the app.
+- **Build / dev**: **Vite** for bundling and local development.
+- **Monorepo**: **Yarn workspaces** (Yarn **v1**, `package.json` `workspaces`); do not assume npm or pnpm as the primary workflow.
+- **Tests**: **Vitest**, with jsdom and helpers under `packages/excalidraw/tests/` and other package test folders.
 - **Lint/format**: ESLint (`@excalidraw/eslint-config`), Prettier (`@excalidraw/prettier-config`).
 - **Cursor agent rules** (see `.cursor/rules/`): `architecture.mdc`, `conventions.mdc`, `testing.mdc`, `do-not-touch.mdc`, `security.mdc`, and module-scoped `module-excalidraw-package.mdc` (`globs: packages/excalidraw/**`). Each file includes a **How to verify** section for CodeRabbit/workshop checks.
 
@@ -48,6 +49,7 @@ Run from the **repository root** unless using `yarn --cwd <path>`.
 
 ## Conventions
 
+- **Code style**: Follow **ESLint** (`@excalidraw/eslint-config`) and **Prettier** (`@excalidraw/prettier-config`); run `yarn test:code` and `yarn test:other` before pushing substantive changes.
 - Match **import style and file layout** of neighboring files in the same package.
 - **Naming**: Use domain terms already present (`App`, `scene`, `element`, `restore`). Avoid new abbreviations unless consistent with the file.
 - **PR workflow**: Keep changes scoped; run `yarn test:typecheck` and relevant tests before pushing. Prefer package `exports` and public types when exposing APIs.
