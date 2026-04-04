@@ -1,0 +1,10 @@
+---
+description: "Memory Bank: persistent project context across sessions"
+alwaysApply: true
+---
+
+# Memory Bank
+
+Read all files in `docs/memory-bank/` at the start of every session to restore project context.
+
+After every meaningful project change, update the relevant memory bank files. See `docs/memory-bank/README.md` for file descriptions, workflow, and update guidelines.
