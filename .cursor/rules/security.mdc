@@ -1,0 +1,40 @@
+---
+description: "Security expectations when editing packages/excalidraw (XSS, URLs, messaging, storage)"
+globs: packages/excalidraw/**/*.ts,packages/excalidraw/**/*.tsx
+alwaysApply: false
+---
+# Security — `packages/excalidraw` only
+
+These guidelines apply **only** to code under `packages/excalidraw/`. They do not replace repo-wide review for app or server code.
+
+## Markup and DOM
+
+- Avoid `dangerouslySetInnerHTML` and raw `innerHTML`/`outerHTML` writes unless content is strictly controlled or sanitized for HTML context. Prefer React’s normal rendering and vetted escaping paths.
+- Treat **user- or file-supplied strings** (text labels, links, SVG, embedded metadata) as untrusted until validated. Block or normalize risky URL schemes (`javascript:`, `data:` where inappropriate) and unexpected tags/attributes in any path that reaches the DOM.
+- Do not introduce `eval`, `new Function`, or dynamic `<script>` injection from scene data, URLs, or imports.
+
+## Network and embedding
+
+- **`postMessage` / iframe bridges**: validate `event.origin` against an expected allowlist when handling messages; validate message shape before acting; never forward opaque payloads to privileged APIs.
+- **Fetches and navigations**: do not pass unsanitized user or document input into `window.open`, `location`, or fetch URLs without parsing and allowlisting hosts/schemes where the feature requires it.
+
+## Data and crypto
+
+- Do not store **secrets** (API keys, tokens) in scene JSON, localStorage/sessionStorage helpers in the library, or client-visible constants.
+- Prefer **Web Crypto** or well-reviewed helpers for hashing/signing needs; do not roll custom crypto.
+
+## File and clipboard paths
+
+- **Import / paste / drag-drop**: treat payloads as untrusted; enforce format and size limits; avoid executing or interpreting binary/script content as code.
+- **Serialization**: preserve compatibility without widening trust (e.g. do not execute “macros” or remote code from restored files).
+
+## Dependencies and APIs
+
+- New native DOM APIs that parse HTML/XML or execute code need explicit justification and review.
+- Adding dependencies that parse HTML or URLs should be weighed for supply-chain and XSS surface.
+
+## How to verify
+
+1. Trace any new user-controlled string from input → storage → render; confirm it cannot become active markup or script without an intentional, reviewed sanitization step.
+2. For messaging or cross-origin features, confirm origin checks and schema validation exist and are covered by tests where feasible.
+3. Run `yarn test:typecheck` and relevant tests for touched areas; for risky changes, manually exercise import, embed, and link flows in the app build.
