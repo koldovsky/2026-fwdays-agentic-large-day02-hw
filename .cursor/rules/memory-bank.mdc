@@ -9,8 +9,11 @@ Read all files in `docs/memory-bank/` at the start of every session to restore p
 
 After every meaningful project change, update the relevant memory bank files. See `docs/memory-bank/README.md` for file descriptions, workflow, and update guidelines.
 
+For a structured update workflow (diff-based scope, file mapping, safety limits), read and follow [memory-bank-update/SKILL.md](../skills/memory-bank-update/SKILL.md) when the user asks to update or sync the Memory Bank, or when doing a broad context refresh after significant changes.
+
 ## How to verify
 
 1. Confirm `docs/memory-bank/` exists and contains the files described in `docs/memory-bank/README.md` (`projectbrief.md`, `productContext.md`, `systemPatterns.md`, `techContext.md`, `activeContext.md`, `progress.md`, `decisionLog.md`, plus `README.md`).
 2. After a session or change set, open the memory bank files you touched and ensure they reflect current goals, decisions, and open questions—not stale copy from before the work.
 3. Before finishing, skim `docs/memory-bank/README.md` for which file to update for the kind of change you made (architecture vs. active task vs. progress).
+4. For Memory Bank sync requests or large updates, follow the `memory-bank-update` skill at `../skills/memory-bank-update/SKILL.md` (repo: `.cursor/skills/memory-bank-update/SKILL.md`) and re-verify claims against the repo.
