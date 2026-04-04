@@ -1,0 +1,26 @@
+---
+description: "Межі пакетів монорепозиторію — застосовувати при додаванні коду або імпортів між @excalidraw/* та excalidraw-app"
+globs: "packages/**/*.ts,packages/**/*.tsx,excalidraw-app/**/*.ts,excalidraw-app/**/*.tsx"
+alwaysApply: false
+---
+
+# Module-Specific Conventions
+
+## Context
+
+Це правило існує, щоб зберегти шари залежностей між `@excalidraw/common`, `@excalidraw/math`, `@excalidraw/element`, `@excalidraw/utils`, `@excalidraw/excalidraw` та застосунком `excalidraw-app`. Чіткі межі зменшують циклічні залежності, спрощують збірку пакетів (`build:packages`) і відокремлюють бібліотеку редактора від продуктового застосунку.
+
+## Rule
+
+- **`packages/common`** — спільні константи, типові допоміжні речі без прив’язки до моделі елементів і без React. DO NOT імпортувати з `@excalidraw/element`, `@excalidraw/excalidraw` чи інших верхніх шарів.
+- **`packages/math`** — геометрія та числові операції; дозволена залежність від `@excalidraw/common`. DO NOT тягнути `element` / `excalidraw` / React.
+- **`packages/element`** — логіка елементів сцени (модель, мутації); залежить від `common` та `math`. DO NOT імпортувати з `packages/excalidraw` або React-компонентів редактора.
+- **`packages/utils`** — перехресні утиліти (bounds, export, тощо). Перед дублюванням логіки перевіряти наявні модулі (`architecture.mdc`: «Check packages/utils/»); AVOID копіювати код у `excalidraw-app`, якщо місце — спільна утиліта.
+- **`packages/excalidraw`** — публічна бібліотека редактора (React, UI, canvas, `actionManager`). Функціональність редактора та експортованого API додається **тут**, а не в застосунку. Узгоджувати з `architecture.mdc` (стан, рендер, без сторонніх рушіїв canvas).
+- **`excalidraw-app`** — оболонка продукту (хостинг, синхронізація, інтеграції на кшталт Firebase/Sentry тощо). DO NOT переносити сюди логіку ядра редактора, яка має жити в `packages/excalidraw` або нижніх пакетах, якщо вона потрібна споживачам `@excalidraw/excalidraw`.
+- **Напрям залежностей:** уникати зворотних імпортів (нижній шар не залежить від верхнього). Після змін у `package.json` пакета — переконатися, що збірка відповідає порядку `yarn build:packages` (common → math → element → excalidraw).
+
+## How to verify
+
+1. `yarn test:typecheck` — виявляє некоректні шляхи та цикли на рівні TypeScript.
+2. Для змінених файлів — переглянути імпорти: вони відповідають пакету призначення та правилам вище; для нових залежностей між workspace-пакетами — узгодити з `package.json` відповідного пакета.
