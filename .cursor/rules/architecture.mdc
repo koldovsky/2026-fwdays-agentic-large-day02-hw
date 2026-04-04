@@ -16,7 +16,7 @@ alwaysApply: false
 ## Rendering
 
 - Canvas 2D rendering — NOT React DOM for drawing
-- Render pipeline: Scene → renderScene() → canvas context
+- Render pipeline: Scene → renderInteractiveScene / renderStaticScene / renderNewElementScene → canvas context
 - DO NOT use react-konva, fabric.js, pixi.js
 
 ## Dependencies
