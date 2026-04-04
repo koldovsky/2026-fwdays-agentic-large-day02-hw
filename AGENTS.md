@@ -11,6 +11,7 @@ Excalidraw is a virtual whiteboard for sketching diagrams and hand-drawn notes. 
 - **Monorepo**: Yarn **v1** workspaces (`package.json` `workspaces`); do not assume npm or pnpm as the primary workflow.
 - **Tests**: Vitest, with jsdom and project helpers under `packages/excalidraw/tests/`.
 - **Lint/format**: ESLint (`@excalidraw/eslint-config`), Prettier (`@excalidraw/prettier-config`).
+- **Cursor agent rules** (see `.cursor/rules/`): `architecture.mdc`, `conventions.mdc`, `testing.mdc`, `do-not-touch.mdc`, `security.mdc`, and module-scoped `module-excalidraw-package.mdc` (`globs: packages/excalidraw/**`). Each file includes a **How to verify** section for CodeRabbit/workshop checks.
 
 ## Project Structure
 
