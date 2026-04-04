@@ -1,0 +1,25 @@
+---
+description: "Always-on: lists protected paths under packages/excalidraw/ — do not edit without approval"
+alwaysApply: true
+---
+
+# Protected Files
+
+NEVER modify these files without explicit approval:
+
+- `packages/excalidraw/scene/Renderer.ts` — render pipeline
+- `packages/excalidraw/data/restore.ts` — file format compat
+- `packages/excalidraw/actions/manager.tsx` — action system
+- `packages/excalidraw/types.ts` — core types
+
+Changes to protected files require:
+
+1. Full understanding of dependencies
+2. Running complete test suite
+3. Manual QA verification
+
+## How to verify
+
+1. Before committing, run `git diff --name-only` (or review the staged file list) and confirm none of the protected paths above appear unless the change was explicitly approved.
+2. If any protected file was intentionally changed, run the full test suite per [AGENTS.md](AGENTS.md) (e.g. `yarn test:all` or equivalent project-standard full run) and document manual QA you performed.
+3. For dependency or render-behavior changes touching those modules, spot-check loading, saving, and core editor interactions in the app build—not only unit tests.

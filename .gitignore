@@ -27,3 +27,6 @@ dev-dist
 html
 meta*.json
 .claude
+
+# Repomix full codebase dump for Cursor skill (generate locally; see SKILL.md in that folder)
+.cursor/skills/repomix-reference-2026-fwdays-agentic-large-day02-hw/references/files.md

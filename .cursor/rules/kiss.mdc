@@ -1,0 +1,45 @@
+---
+description: Prefer the simplest solution that works — avoid unnecessary complexity (Excalidraw monorepo)
+alwaysApply: true
+---
+
+# KISS (Keep It Simple, Stupid)
+
+Default to the **smallest, clearest change** that satisfies the request. Complexity is a cost; only add it when the problem truly requires it.
+
+## Excalidraw context
+
+This repo is the **Excalidraw monorepo**. Prefer extending what already exists:
+
+- **UI:** `packages/excalidraw/components/` — match how sibling components structure props, hooks, and local `utils` before inventing new layout or naming.
+- **Editor state:** `AppState` (shape in `packages/excalidraw/types.ts`) is threaded through the editor; follow **existing read/update patterns** in nearby components and modules instead of parallel state objects or ad hoc globals.
+- **Shared logic:** Reuse `packages/excalidraw/hooks/`, `reactUtils.ts`, `renderer/helpers.ts`, `scene/`, and packages `@excalidraw/common` / `@excalidraw/utils` before adding new cross-cutting utilities.
+- **App vs library:** Put hosting-specific behavior in `excalidraw-app/`; keep reusable canvas/editor behavior in `packages/excalidraw/` (see `AGENTS.md`).
+
+## Prefer
+
+- **Direct fixes** over new frameworks, layers, or indirection
+- **Existing patterns** in this repo (components under `packages/excalidraw/components/`, `AppState` usage, shared helpers) over novel abstractions
+- **One obvious code path** over many branches and configuration hooks
+- **Plain, readable code** that a teammate can follow without a map
+
+## Avoid
+
+- Abstractions “for reuse” or “for the future” without a **concrete, current** need
+- Extra dependencies, wrappers, or services when the standard library or existing utilities suffice
+- Large refactors bundled with a small feature or bugfix
+- Cleverness that saves a few lines but hurts clarity
+
+## Before adding complexity, ask
+
+1. Can this be solved with **fewer files, types, or concepts**?
+2. Would a **junior maintainer** understand this in one read?
+3. If I remove the new layer, does the solution still work?
+
+When in doubt, choose boring, obvious code over elegant but heavy designs.
+
+## How to verify
+
+1. **Changed files under `packages/excalidraw/components/`:** Inspect the diff file-by-file. The change should be **minimal** for the request (no unrelated refactors, no extra layers or new files unless clearly required).
+2. **`AppState` and helpers:** Confirm usage matches **existing patterns** — imports, hooks, and helper modules consistent with neighboring code (same packages, same state/update style). Prefer extending an established helper over a new generic abstraction.
+3. **Manual smoke test:** Run `yarn start` (Excalidraw app), exercise the feature or surface you touched, and confirm behavior is correct and **no unnecessary new abstractions** show up in the UX or API surface.
