@@ -23,3 +23,10 @@ alwaysApply: false
 
 - kebab-case for files: `element-utils.ts`
 - PascalCase for components: `LayerUI.tsx`
+
+## How to verify
+
+1. Search for `class .* extends React.Component` or `class .* extends Component` — confirm absent
+2. Search for `export default` — confirm absent in packages
+3. Search for `: any` and `@ts-ignore` — confirm absent in new/changed code
+4. Check new file names match kebab-case (utilities) or PascalCase (components) conventions
