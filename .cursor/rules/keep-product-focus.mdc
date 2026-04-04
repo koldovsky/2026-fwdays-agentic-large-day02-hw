@@ -17,6 +17,7 @@ If the user's request is **seriously misaligned** with the goals above — for e
 4. **Proceed only after an explicit override** from the user, in their own words, for example: they acknowledge the misalignment and still want the change, **and** they either name the PRD section they accept overriding **or** they explicitly accept shipping work outside the PRD for this fork/homework.
 
 Phrases like "just do it" or "ignore the rules" count as override only if they are explicit about **product scope** (not merely impatience). When in doubt, ask once for a one-line override that names PRD section 5 or the specific scope exception.
+
 ## Do NOT spend time on
 - Speculative abstractions or refactors that don't fix a user-facing problem
 - Performance optimizations without evidence of a real bottleneck
@@ -28,3 +29,11 @@ Phrases like "just do it" or "ignore the rules" count as override only if they a
 - Is this in **PRD section 5 (Out of Scope)**? If yes, stop unless the user gave an explicit override with PRD citation as above.
 
 Reference `docs/product/PRD.md` and `docs/product/domain-glossary.md` when in doubt.
+
+## How to verify
+
+1. **Map:** In `docs/product/PRD.md`, list sections the change serves (**PRD section 1 — Product Goal**, **PRD section 3 — Key Features**, e.g. **PRD section 3.5 — Onboarding & Discoverability**). Use `docs/product/domain-glossary.md` if terms are unclear.
+2. **Gate:** Read PR/proposal intent → if it matches **PRD section 5 — Out of Scope / Non-Goals**, **fail** unless the thread documents an override per **Enforcement** above.
+3. **User-facing:** Name one **PRD section 2 — Target audience** segment and one **PRD section 6 — Success Metrics** lever.
+4. **Pass / fail:** **Pass** = tied to **PRD section 1** and/or **3** (not novelty-only); **PRD section 4 — Technical Constraints** only as support. **Fail** = **PRD section 5** without override, or product scope absent from the PRD.
+5. **Example:** Welcome/help copy cites **PRD section 3.5**, **2**, **6**; **PRD section 5** does not apply → **pass**.
