@@ -13,14 +13,16 @@ Excalidraw is a **monorepo** with a clear separation between the core library an
 
 1. **Package Development**: Work in `packages/*` for editor features
 2. **App Development**: Work in `excalidraw-app/` for app-specific features
-3. **Testing**: Always run `yarn test:update` before committing
+3. **Testing**: Before committing, run a **non-updating** pass — prefer **`yarn test:all`** (typecheck, ESLint, Prettier check, Vitest without watch) or at minimum **`yarn test:app --watch=false`**. Use **`yarn test:update`** only when you **intentionally** refresh snapshots; it runs Vitest with `--update` and can mask unintended output drift if used as the default gate.
 4. **Type Safety**: Use `yarn test:typecheck` to verify TypeScript
 
 ## Development Commands
 
 ```bash
 yarn test:typecheck  # TypeScript type checking
-yarn test:update     # Run all tests (with snapshot updates)
+yarn test:all        # Recommended pre-commit gate (no snapshot writes)
+yarn test:app --watch=false  # Vitest only, no watch (same test step as test:all)
+yarn test:update     # Intentional snapshot refresh only (Vitest --update, no watch)
 yarn fix             # Auto-fix formatting and linting issues
 ```
 

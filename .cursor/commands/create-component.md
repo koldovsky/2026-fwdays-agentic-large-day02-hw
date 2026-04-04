@@ -58,7 +58,7 @@ After implementation:
 1. `yarn test:typecheck` — catch TypeScript violations.
 2. `yarn fix` — auto-fix lint/format on touched paths.
 3. `yarn test` (or `yarn test:app`) — run tests for the touched package.
-4. `yarn test:update` — **always run before committing** to keep snapshots in sync (see `AGENTS.md` and `.cursor/rules/testing.mdc`).
+4. `yarn test:app --watch=false` or `yarn test:all` before commit — pass without rewriting snapshots (see `AGENTS.md` and `.cursor/rules/testing.mdc`). Run `yarn test:update` only if you deliberately changed snapshot-backed UI/output, then re-run a non-updating pass.
 5. When the new component mounts `Excalidraw` in tests, use `render` from `packages/excalidraw/tests/test-utils.ts`, not RTL's `render` directly.
 
 ## 9. Update Memory Bank

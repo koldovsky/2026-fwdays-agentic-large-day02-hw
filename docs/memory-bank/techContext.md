@@ -103,7 +103,7 @@ Run from **repository root** unless noted.
 - `yarn test:other` — Prettier `--list-different`.
 - `yarn test:coverage` / `yarn test:coverage:watch` — Vitest with coverage.
 - `yarn test:ui` — Vitest UI with coverage enabled.
-- `yarn test:update` — update snapshots, no watch.
+- `yarn test:update` — Vitest `--update`, no watch; use only for **intentional** snapshot changes (default pre-commit gate is `yarn test:all` / `yarn test:app --watch=false` per `AGENTS.md`).
 - `yarn fix` — Prettier write + ESLint fix.
 - `yarn fix:code` / `yarn fix:other` — ESLint fix / Prettier write only.
 
