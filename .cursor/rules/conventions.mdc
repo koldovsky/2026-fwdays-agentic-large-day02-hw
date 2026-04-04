@@ -1,0 +1,20 @@
+---
+description: "Follow the real TypeScript, import, and UI conventions already used in Excalidraw"
+globs: packages/excalidraw/components/**,packages/excalidraw/hooks/**,excalidraw-app/components/**,excalidraw-app/share/**
+alwaysApply: false
+---
+
+# Excalidraw Conventions
+
+- Match the local style of neighboring files. This repository already uses both default and named exports, so do not refactor files just to force one export style.
+- Use `import type` where it fits and keep imports grouped cleanly. The repo already enforces `consistent-type-imports` and import ordering with ESLint.
+- Inside `packages/excalidraw/**`, do not import from the barrel `@excalidraw/excalidraw`; use direct relative imports instead.
+- Use project wrappers over raw `jotai`: `editor-jotai` inside the package and `app-jotai` inside the hosted app.
+- Reuse existing UI primitives such as `Button`, `Dialog`, `Island`, `Tooltip`, `Sidebar`, and shared helpers before creating a new local pattern.
+- Avoid adding a new dependency if `packages/common`, `packages/element`, `packages/math`, or `packages/utils` already cover the need.
+
+## How to verify
+
+- Check changed imports for `import type`, raw `jotai`, and forbidden barrel imports in `packages/excalidraw/**`.
+- Compare the edited file with 1 to 2 nearby components and confirm the export style, SCSS usage, and component structure still look native to that area.
+- If a new dependency appears in `package.json`, confirm the same capability does not already exist in the monorepo.

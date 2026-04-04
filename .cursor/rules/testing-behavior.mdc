@@ -1,0 +1,19 @@
+---
+description: "Require behavior-focused tests for Excalidraw changes that affect interactions, state, import-export, or collaboration"
+globs: packages/excalidraw/**,excalidraw-app/**
+alwaysApply: false
+---
+
+# Behavior Requires Tests
+
+- Excalidraw is interaction-heavy. Changes to tools, shortcuts, selection, pointer behavior, `AppState`, rendering, import or export, persistence, or collaboration should usually ship with tests.
+- For reusable editor behavior, prefer `packages/excalidraw/tests/**` or nearby `*.test.ts(x)` files that already cover the same area.
+- For hosted app flows, prefer `excalidraw-app/tests/**` when the behavior depends on app shell wiring rather than library internals.
+- If the change touches `actions`, `components/App.tsx`, `LayerUI`, `MobileMenu`, `share`, `collab`, or storage code, assume tests are needed unless the diff is strictly visual copy or layout.
+- If no test is added, the final explanation should explicitly say why the change is presentation-only or otherwise low risk.
+
+## How to verify
+
+- Compare the changed behavior with nearby tests and confirm the important path is covered.
+- If a stateful or interactive path changed and no test changed, require a concrete explanation.
+- Prefer focused tests that assert user-visible behavior over shallow structural snapshots.

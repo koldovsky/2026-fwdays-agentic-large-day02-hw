@@ -1,0 +1,19 @@
+---
+description: "Keep reusable editor code, app-only code, and low-level shared helpers in the correct workspace"
+globs: packages/excalidraw/**,excalidraw-app/**,packages/common/**,packages/element/**,packages/math/**,packages/utils/**
+alwaysApply: false
+---
+
+# Workspace Boundaries
+
+- `excalidraw-app/` is the hosted app shell. Sharing flows, Firebase wiring, collaboration bootstrapping, hosted-site banners, and other app-only concerns belong there.
+- `packages/excalidraw/` is the reusable editor library. Only put behavior there if it should exist for embedders, not just for `excalidraw.com`.
+- If logic is reusable outside one feature, prefer `packages/common`, `packages/element`, `packages/math`, or `packages/utils` over copy-pasting helpers into components.
+- Do not import from `excalidraw-app/**` into package workspaces.
+- Before moving code upward into `packages/excalidraw/`, ask whether it changes the package contract or bundle surface for downstream consumers.
+
+## How to verify
+
+- Check changed file locations against the feature being built: hosted-app concern versus reusable editor concern.
+- Search new imports and confirm no package file depends on `excalidraw-app/**`.
+- If utility logic was duplicated in a component or app file, verify whether an existing shared package should own it instead.

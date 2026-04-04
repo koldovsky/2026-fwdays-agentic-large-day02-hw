@@ -1,0 +1,18 @@
+---
+description: "Keep Excalidraw user-facing text localized and aligned with the existing i18n flow"
+globs: packages/excalidraw/components/**,excalidraw-app/components/**,excalidraw-app/share/**,excalidraw-app/data/**
+alwaysApply: false
+---
+
+# I18n And User Text
+
+- User-facing strings belong in the existing i18n system through `t()` or `useI18n`, not as hardcoded English text inside components.
+- This includes buttons, menu items, tooltips, dialogs, error messages, aria labels, and collaboration UI copy.
+- Do not manually rewrite generated locale files in `packages/excalidraw/locales/**` unless the task is specifically about translation assets.
+- When adding a new string, make sure the surrounding feature already follows the same i18n pattern and that accessibility text is localized too.
+
+## How to verify
+
+- Check changed UI files for new hardcoded user-visible text and move it into i18n keys when needed.
+- If the diff adds aria labels, tooltips, or dialog copy, confirm those also use the translation flow.
+- Verify the change did not manually edit locale artifacts unless the task explicitly required translation work.

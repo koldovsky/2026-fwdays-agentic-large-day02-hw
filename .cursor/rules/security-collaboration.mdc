@@ -1,0 +1,20 @@
+---
+description: "Guard Excalidraw's imported content, collaboration links, encryption flow, and Firebase persistence from unsafe shortcuts"
+globs: excalidraw-app/collab/**,excalidraw-app/data/**,packages/excalidraw/data/**,packages/excalidraw/components/**
+alwaysApply: false
+---
+
+# Security And Collaboration Safety
+
+- Treat imported `.excalidraw`, library JSON, SVG, embeddable URLs, and share-link hash data as untrusted input.
+- Reuse existing validation and transformation paths such as the current import and encode helpers, `normalizeSVG`, `toValidURL`, and embeddable URL validation instead of raw HTML injection or custom parsing shortcuts.
+- Do not introduce `dangerouslySetInnerHTML` for imported SVG or user-provided content unless the task is explicitly about a reviewed sanitization path.
+- Do not log encryption keys, room keys, decrypted payloads, Firebase tokens, or raw collaboration payloads to console, analytics, or Sentry.
+- Preserve the existing AES-GCM encryption flow and current share-link or room-key compatibility unless the task explicitly includes a migration plan.
+- Changes to Firebase storage paths, room persistence, or collaboration payload shape must consider existing clients and already-saved scenes.
+
+## How to verify
+
+- Review changed files for raw HTML injection, unsafe URL handling, and debug logging of sensitive collaboration or encryption data.
+- If imported SVG, embeddables, or file content are touched, verify the code still goes through existing validation or normalization helpers.
+- If collaboration or share-link code changed, confirm malformed input is still handled and backward compatibility was considered.

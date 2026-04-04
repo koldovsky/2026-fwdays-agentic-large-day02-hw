@@ -1,0 +1,20 @@
+---
+description: "Preserve Excalidraw's canvas-first editor architecture and existing action/state flow"
+globs: packages/excalidraw/**,packages/element/**,packages/math/**
+alwaysApply: false
+---
+
+# Excalidraw Architecture
+
+- `packages/excalidraw/` is the reusable editor package. Do not pull `excalidraw-app/**` concerns into it.
+- Editor state already flows through `AppState`, `UIAppState`, `editor-jotai`, scene helpers, and `ActionManager`. Reuse those paths instead of inventing a parallel store.
+- Actions are triggered through `actionManager.executeAction(...)` and existing action definitions. Do not bolt one-off keyboard or menu mutations directly into random components when an action already exists.
+- Drawing stays canvas-first. Scene and rendering logic belongs in renderer, scene, element, and canvas layers, not in ad hoc DOM wrappers.
+- Changes to `packages/excalidraw/index.tsx` or `packages/excalidraw/types.ts` affect the public package surface and must be intentional.
+
+## How to verify
+
+- Check that changed files stay inside the correct workspace and do not import app-only code into `packages/excalidraw/**`.
+- If editor behavior changed, confirm it reuses an existing action or a clearly justified new action instead of direct mutation from a leaf component.
+- If rendering changed, confirm the behavior is implemented through scene or canvas code unless the feature is genuinely DOM-only.
+- If a public API file changed, verify the change is deliberate and not an accidental side effect of moving code around.
