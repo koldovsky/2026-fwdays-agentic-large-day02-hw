@@ -1,6 +1,5 @@
 ---
-description: "Protected files that should not be modified"
-globs: "packages/excalidraw/**"
+description: "Always-on: lists protected paths under packages/excalidraw/ — do not edit without approval"
 alwaysApply: true
 ---
 

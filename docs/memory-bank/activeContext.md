@@ -34,7 +34,7 @@
 
 - Claims in Memory Bank files should be **traceable** to `package.json`, `app_constants.ts`, or the files above.
 - When changing UX flags (e.g. `UIOptions`, `detectScroll`), update **`productContext.md`** or this file in the same change.
-- **Cursor rules:** `.cursor/rules/` files include a **How to verify** subsection where it helps agents check compliance (`memory-bank`, `do-not-touch`, `conventions`, `architecture`; `testing.mdc` already had one).
+- **Cursor rules:** `.cursor/rules/` files include a **How to verify** subsection where it helps agents check compliance (`memory-bank`, `do-not-touch`, `conventions`, `architecture`; `testing.mdc` already had one). Recent consistency pass: **testing.mdc** (`GlobalTestState` path, pre-commit aligned with **AGENTS.md** `yarn test:update`), **conventions.mdc** (props name vs `type`/`interface`), **do-not-touch.mdc** (`alwaysApply` only—no redundant glob), **memory-bank.mdc** (verification lists full README file set).
 
 ---
 

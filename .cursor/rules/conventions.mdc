@@ -9,14 +9,14 @@ alwaysApply: false
 ## Components
 
 - Functional components + hooks ONLY (no class components)
-- Props interface: `{ComponentName}Props`
+- Props type name: `{ComponentName}Props` (`interface` or `type`—see TypeScript section)
 - Named exports only (no default exports)
 - Colocated tests: `ComponentName.test.tsx`
 
 ## TypeScript
 
 - Strict mode — no `any`, no `@ts-ignore`
-- Prefer `type` over `interface` for simple types
+- Prefer `type` over `interface` for simple types; **`interface` is fine for `{ComponentName}Props`** when you want declaration merging or consistency with nearby components
 - Import types: `import type { X } from "..."`
 
 ## Files
