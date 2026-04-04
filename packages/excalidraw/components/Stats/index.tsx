@@ -1,5 +1,3 @@
-import { round } from "@excalidraw/math";
-import clsx from "clsx";
 import throttle from "lodash.throttle";
 import { useEffect, useMemo, useState, memo } from "react";
 
@@ -7,10 +5,7 @@ import { STATS_PANELS } from "@excalidraw/common";
 import { getCommonBounds } from "@excalidraw/element";
 import { getUncroppedWidthAndHeight } from "@excalidraw/element";
 import { isImageElement } from "@excalidraw/element";
-
 import { frameAndChildrenSelectedTogether } from "@excalidraw/element";
-
-import { elementsAreInSameGroup } from "@excalidraw/element";
 
 import type { NonDeletedExcalidrawElement } from "@excalidraw/element/types";
 
@@ -20,16 +15,10 @@ import { useExcalidrawAppState, useExcalidrawSetAppState } from "../App";
 import { Island } from "../Island";
 import { CloseIcon } from "../icons";
 
-import Angle from "./Angle";
 import CanvasGrid from "./CanvasGrid";
 import Collapsible from "./Collapsible";
-import Dimension from "./Dimension";
-import FontSize from "./FontSize";
-import MultiAngle from "./MultiAngle";
-import MultiDimension from "./MultiDimension";
-import MultiFontSize from "./MultiFontSize";
-import MultiPosition from "./MultiPosition";
-import Position from "./Position";
+import { ElementPropertiesPanel } from "./ElementPropertiesPanel";
+import { StatsRow, StatsRows } from "./StatsLayout";
 import { getAtomicUnits } from "./utils";
 
 import "./Stats.scss";
@@ -48,7 +37,7 @@ interface StatsProps {
 
 const STATS_TIMEOUT = 50;
 
-export const Stats = (props: StatsProps) => {
+const Stats = (props: StatsProps) => {
   const appState = useExcalidrawAppState();
   const sceneNonce = props.app.scene.getSceneNonce() || 1;
   const selectedElements = props.app.scene.getSelectedElements({
@@ -67,47 +56,6 @@ export const Stats = (props: StatsProps) => {
     />
   );
 };
-
-const StatsRow = ({
-  children,
-  columns = 1,
-  heading,
-  style,
-  ...rest
-}: {
-  children: React.ReactNode;
-  columns?: number;
-  heading?: boolean;
-  style?: React.CSSProperties;
-} & React.HTMLAttributes<HTMLDivElement>) => (
-  <div
-    className={clsx("exc-stats__row", { "exc-stats__row--heading": heading })}
-    style={{
-      gridTemplateColumns: `repeat(${columns}, 1fr)`,
-      ...style,
-    }}
-    {...rest}
-  >
-    {children}
-  </div>
-);
-StatsRow.displayName = "StatsRow";
-
-const StatsRows = ({
-  children,
-  order,
-  style,
-  ...rest
-}: {
-  children: React.ReactNode;
-  order?: number;
-  style?: React.CSSProperties;
-} & React.HTMLAttributes<HTMLDivElement>) => (
-  <div className="exc-stats__rows" style={{ order, ...style }} {...rest}>
-    {children}
-  </div>
-);
-StatsRows.displayName = "StatsRows";
 
 Stats.StatsRow = StatsRow;
 Stats.StatsRows = StatsRows;
@@ -138,12 +86,14 @@ export const StatsInner = memo(
     const multipleElements =
       selectedElements.length > 1 ? selectedElements : null;
 
-    const cropMode =
-      appState.croppingElementId && isImageElement(singleElement);
+    const cropMode = Boolean(
+      appState.croppingElementId && isImageElement(singleElement),
+    );
 
-    const unCroppedDimension = cropMode
-      ? getUncroppedWidthAndHeight(singleElement)
-      : null;
+    const unCroppedDimension =
+      cropMode && singleElement && isImageElement(singleElement)
+        ? getUncroppedWidthAndHeight(singleElement)
+        : null;
 
     const [sceneDimension, setSceneDimension] = useState<{
       width: number;
@@ -239,192 +189,18 @@ export const StatsInner = memo(
           </Collapsible>
 
           {!_frameAndChildrenSelectedTogether && selectedElements.length > 0 && (
-            <div
-              id="elementStats"
-              style={{
-                marginTop: 12,
-              }}
-            >
-              <Collapsible
-                label={<h3>{t("stats.elementProperties")}</h3>}
-                open={
-                  !!(appState.stats.panels & STATS_PANELS.elementProperties)
-                }
-                openTrigger={() =>
-                  setAppState((state) => {
-                    return {
-                      stats: {
-                        open: true,
-                        panels:
-                          state.stats.panels ^ STATS_PANELS.elementProperties,
-                      },
-                    };
-                  })
-                }
-              >
-                <StatsRows>
-                  {singleElement && (
-                    <>
-                      {cropMode && (
-                        <StatsRow heading>
-                          {t("labels.unCroppedDimension")}
-                        </StatsRow>
-                      )}
-
-                      {appState.croppingElementId &&
-                        isImageElement(singleElement) &&
-                        unCroppedDimension && (
-                          <StatsRow columns={2}>
-                            <div>{t("stats.width")}</div>
-                            <div>{round(unCroppedDimension.width, 2)}</div>
-                          </StatsRow>
-                        )}
-
-                      {appState.croppingElementId &&
-                        isImageElement(singleElement) &&
-                        unCroppedDimension && (
-                          <StatsRow columns={2}>
-                            <div>{t("stats.height")}</div>
-                            <div>{round(unCroppedDimension.height, 2)}</div>
-                          </StatsRow>
-                        )}
-
-                      <StatsRow
-                        heading
-                        data-testid="stats-element-type"
-                        style={{ margin: "0.3125rem 0" }}
-                      >
-                        {appState.croppingElementId
-                          ? t("labels.imageCropping")
-                          : t(`element.${singleElement.type}`)}
-                      </StatsRow>
-
-                      <StatsRow>
-                        <Position
-                          element={singleElement}
-                          property="x"
-                          elementsMap={elementsMap}
-                          scene={scene}
-                          appState={appState}
-                        />
-                      </StatsRow>
-                      <StatsRow>
-                        <Position
-                          element={singleElement}
-                          property="y"
-                          elementsMap={elementsMap}
-                          scene={scene}
-                          appState={appState}
-                        />
-                      </StatsRow>
-                      <StatsRow>
-                        <Dimension
-                          property="width"
-                          element={singleElement}
-                          scene={scene}
-                          appState={appState}
-                        />
-                      </StatsRow>
-                      <StatsRow>
-                        <Dimension
-                          property="height"
-                          element={singleElement}
-                          scene={scene}
-                          appState={appState}
-                        />
-                      </StatsRow>
-                      <StatsRow>
-                        <Angle
-                          property="angle"
-                          element={singleElement}
-                          scene={scene}
-                          appState={appState}
-                        />
-                      </StatsRow>
-                      <StatsRow>
-                        <FontSize
-                          property="fontSize"
-                          element={singleElement}
-                          scene={scene}
-                          appState={appState}
-                        />
-                      </StatsRow>
-                    </>
-                  )}
-
-                  {multipleElements && (
-                    <>
-                      {elementsAreInSameGroup(multipleElements) && (
-                        <StatsRow heading>{t("element.group")}</StatsRow>
-                      )}
-
-                      <StatsRow columns={2} style={{ margin: "0.3125rem 0" }}>
-                        <div>{t("stats.shapes")}</div>
-                        <div>{selectedElements.length}</div>
-                      </StatsRow>
-
-                      <StatsRow>
-                        <MultiPosition
-                          property="x"
-                          elements={multipleElements}
-                          elementsMap={elementsMap}
-                          atomicUnits={atomicUnits}
-                          scene={scene}
-                          appState={appState}
-                        />
-                      </StatsRow>
-                      <StatsRow>
-                        <MultiPosition
-                          property="y"
-                          elements={multipleElements}
-                          elementsMap={elementsMap}
-                          atomicUnits={atomicUnits}
-                          scene={scene}
-                          appState={appState}
-                        />
-                      </StatsRow>
-                      <StatsRow>
-                        <MultiDimension
-                          property="width"
-                          elements={multipleElements}
-                          elementsMap={elementsMap}
-                          atomicUnits={atomicUnits}
-                          scene={scene}
-                          appState={appState}
-                        />
-                      </StatsRow>
-                      <StatsRow>
-                        <MultiDimension
-                          property="height"
-                          elements={multipleElements}
-                          elementsMap={elementsMap}
-                          atomicUnits={atomicUnits}
-                          scene={scene}
-                          appState={appState}
-                        />
-                      </StatsRow>
-                      <StatsRow>
-                        <MultiAngle
-                          property="angle"
-                          elements={multipleElements}
-                          scene={scene}
-                          appState={appState}
-                        />
-                      </StatsRow>
-                      <StatsRow>
-                        <MultiFontSize
-                          property="fontSize"
-                          elements={multipleElements}
-                          scene={scene}
-                          appState={appState}
-                          elementsMap={elementsMap}
-                        />
-                      </StatsRow>
-                    </>
-                  )}
-                </StatsRows>
-              </Collapsible>
-            </div>
+            <ElementPropertiesPanel
+              scene={scene}
+              appState={appState}
+              setAppState={setAppState}
+              selectedElements={selectedElements}
+              singleElement={singleElement}
+              multipleElements={multipleElements}
+              elementsMap={elementsMap}
+              atomicUnits={atomicUnits}
+              cropMode={cropMode}
+              unCroppedDimension={unCroppedDimension}
+            />
           )}
         </Island>
       </div>
@@ -441,3 +217,6 @@ export const StatsInner = memo(
     );
   },
 );
+
+export { Stats, ElementPropertiesPanel };
+export type { ElementPropertiesPanelProps } from "./ElementPropertiesPanel";
