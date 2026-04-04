@@ -105,16 +105,17 @@ yarn fix             # Auto-fix formatting and linting issues
 
 NEVER modify these files without explicit approval:
 
-- `packages/excalidraw/scene/renderer.ts` — render pipeline
-- `packages/excalidraw/data/restore.ts` — file format compat
-- `packages/excalidraw/actions/manager.ts` — action system
-- `packages/excalidraw/types.ts` — core types
+- **`packages/excalidraw/scene/renderer.ts`** (155 lines) — Render pipeline entry point. Exports `class Renderer` which orchestrates Scene → renderScene() → canvas context. Affects all canvas drawing.
+- **`packages/excalidraw/data/restore.ts`** (1022 lines) — File format compatibility and data migration. Exports `restoreElement()`, `restoreElements()`, `restoreAppState()`, `restoreLibraryItems()`. Breaking this corrupts saved files or loses user data.
+- **`packages/excalidraw/actions/manager.tsx`** (201 lines) — Action system core. Exports `class ActionManager` — the single dispatcher for all state mutations. Breaking it disables all user interactions.
+- **`packages/excalidraw/types.ts`** (1052 lines) — Core type definitions: `AppState`, `ExcalidrawProps`, `AppClassProperties`, `ToolType`, `BinaryFileData`, `LibraryItem`, `PointerDownState`. Changes cascade across all packages.
 
-Changes to protected files require:
+Changes to any of the above require ALL of:
 
-1. Full understanding of dependencies
-2. Running complete test suite
-3. Manual QA verification
+1. Full understanding of downstream dependencies
+2. Running complete test suite (`yarn test:update`)
+3. Type checking passes (`yarn test:typecheck`)
+4. Manual QA verification of affected features
 
 #### How to verify
 
