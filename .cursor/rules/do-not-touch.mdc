@@ -25,5 +25,6 @@ alwaysApply: true
 
 ## How to verify
 
-- `git status` shows no accidental `dist/` or unrelated lockfile churn.
-- `yarn build:packages` / `yarn build` still completes after your change if you touched build-adjacent code.
+- **Clean tree**: `git status` shows no accidental commits under `dist/`, `build/`, or wholesale `yarn.lock` rewrites unrelated to the task.
+- **Build still works**: If you edited sources that feed `yarn build` or `yarn build:packages`, those commands complete; if you only touched docs/rules, at least `yarn test:typecheck` still passes.
+- **Rule is working** when reviewers see minimal diffs to generated/vendor surfaces and no surprise changes to `package.json` `exports` or example entrypoints without an explicit API/version story.

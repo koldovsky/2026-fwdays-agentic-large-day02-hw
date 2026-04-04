@@ -23,5 +23,6 @@ alwaysApply: true
 
 ## How to verify
 
-- Run `yarn test:app --watch=false` (or `yarn test:all` for full gate: typecheck, eslint, prettier, vitest) from the repo root; all tests pass.
-- For a single file during iteration: `yarn test:app --watch=false packages/excalidraw/tests/<your-test>.tsx`.
+- **Full gate**: `yarn test:all` (runs `test:typecheck`, `test:code`, `test:other`, and `yarn test:app --watch=false`) passes from the repo root.
+- **Targeted**: `yarn test:app --watch=false packages/excalidraw/tests/<your-test>.tsx` (or the matching `packages/math|utils|…` test path) passes while developing.
+- **Rule is working** when new behavior has a test in the same area as similar features (helpers/queries reused) and snapshots are only updated deliberately via `yarn test:update` with review.

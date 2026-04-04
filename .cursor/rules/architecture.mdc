@@ -19,7 +19,12 @@ alwaysApply: true
 
 - User-visible document state flows through the Excalidraw React tree and history; follow existing patterns for immutable updates and undo/redo rather than ad-hoc mutable globals.
 
+## Data on disk / wire
+
+- Serialized scenes (`.excalidraw`, clipboard, libraries) are handled through **`packages/excalidraw` data paths** (restore/reconcile). New features should extend those flows instead of inventing parallel JSON shapes.
+
 ## How to verify
 
-- From repo root: `yarn test:typecheck` passes after your change.
-- If you moved boundaries between packages: `yarn build:packages` (or full `yarn build`) succeeds and no new circular imports appear (watch for TS/linter cycle warnings).
+- **Layering respected**: No new imports from `excalidraw-app` into `packages/*`; new code sits in the same package as similar features (`scene/` vs `data/` vs `math/`).
+- **Build graph**: From repo root, `yarn test:typecheck` passes; if packages changed, `yarn build:packages` (or `yarn build`) completes without circular-dependency or missing-export errors.
+- **Rule is working** when a reviewer can trace your change through the expected package stack (math → element → excalidraw → app) without shortcuts that skip established modules.
