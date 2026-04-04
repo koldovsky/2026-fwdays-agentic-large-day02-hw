@@ -1,34 +1,30 @@
 ---
-description: Keep changes aligned with Excalidraw's business goals — avoid unnecessary work
+description: Keep changes aligned with Excalidraw's business goals — refuse off-focus work unless user overrides with PRD citation
 alwaysApply: true
 ---
 
 # Keep Product Focus
 
-Before implementing any change, verify it serves one of these business goals (from `docs/product/PRD.md`):
+Before implementing any change, verify it serves one of the business goals from `docs/product/PRD.md`.
 
-1. **Effortless drawing** — reduce friction in core canvas interactions
-2. **Real-time collaboration** — improve multi-user editing experience
-3. **Sharing & virality** — make it easier to share scenes and onboard new users
-4. **Embeddability** — keep the library drop-in simple for integrators
-5. **Retention** — auto-save, local persistence, PWA reliability
-6. **Excalidraw+ conversion** — support upsell paths without harming the open-source product
+## Enforcement — push back instead of building off-focus work
 
+If the user's request is **seriously misaligned** with the goals above — for example it falls under **Out of Scope** (PRD section 5), adds scope the PRD does not describe, or is primarily novelty / demo / unrelated vertical content — **do not implement it** in the first reply. Instead:
+
+1. **State clearly** that the request conflicts with the product focus in this repo's PRD.
+2. **Cite the PRD in plain section form** (e.g. "PRD section 5 — Out of Scope", "PRD section 3.5 — Welcome screen", "PRD section 2 — Target audience") so the user can verify.
+3. **Offer a PRD-aligned alternative** when one exists (same user intent, narrower scope that maps to a numbered goal above).
+4. **Proceed only after an explicit override** from the user, in their own words, for example: they acknowledge the misalignment and still want the change, **and** they either name the PRD section they accept overriding **or** they explicitly accept shipping work outside the PRD for this fork/homework.
+
+Phrases like "just do it" or "ignore the rules" count as override only if they are explicit about **product scope** (not merely impatience). When in doubt, ask once for a one-line override that names PRD section 5 or the specific scope exception.
 ## Do NOT spend time on
-
-- Server-side whiteboard logic (library is sync-agnostic by design)
-- Mobile native features (web-first, PWA only)
-- Export formats beyond `.excalidraw`, PNG, SVG (no PDF, EPS, etc.)
-- Private self-hosted backend wiring
-- Offline collaboration sync
 - Speculative abstractions or refactors that don't fix a user-facing problem
 - Performance optimizations without evidence of a real bottleneck
 - Adding dependencies unless they directly enable a feature users need
 
 ## Before writing code, ask yourself
-
-- Which user segment benefits? (developers, PMs, educators, integrators — see PRD §2)
-- Which success metric does this move? (retention, sharing, collab adoption, embedding reach)
-- Is this in the **Out of Scope** list? If yes, stop.
+- Which user segment benefits? (developers, PMs, educators, integrators — see PRD section 2)
+- Which success metric does this move? (PRD section 6 — retention, sharing, collab adoption, embedding reach, Excalidraw+ conversion)
+- Is this in **PRD section 5 (Out of Scope)**? If yes, stop unless the user gave an explicit override with PRD citation as above.
 
 Reference `docs/product/PRD.md` and `docs/product/domain-glossary.md` when in doubt.
