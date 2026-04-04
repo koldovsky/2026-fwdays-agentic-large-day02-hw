@@ -14,9 +14,14 @@ This skill contains the following reference files:
 | File | Contents |
 |------|----------|
 | `project-structure.md` | Directory tree with line counts per file |
-| `files.md` | All file contents (search with `## File: <path>`) |
+| `files.md` | **Not in git** — all file contents (search with `## File: <path>`); run Repomix locally (see `../SKILL.md`) |
 | `tech-stack.md` | Languages, frameworks, and dependencies |
 | `summary.md` | This file - purpose and format explanation |
+
+## Version control
+
+- **`files.md`** is **gitignored**: it duplicates the whole tree and goes stale quickly. Generate it on demand with Repomix (see `SKILL.md` in this skill folder).
+- **Committed metadata:** `summary.md`, `project-structure.md`, `tech-stack.md`, and `SKILL.md` stay small and reviewable; refresh them when you intentionally update the index.
 
 ## Usage Guidelines
 

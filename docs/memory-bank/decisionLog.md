@@ -6,6 +6,7 @@
 
 ## Platform and tooling
 
+- **Repomix Cursor skill** — `.cursor/skills/repomix-reference-2026-fwdays-agentic-large-day02-hw/references/files.md` is **not** versioned (`.gitignore`); only summary/structure/tech-stack metadata stays in git. Full bundle is generated on demand per `SKILL.md` in that folder.
 - **Yarn 1 workspaces** — Root `packageManager` / `workspaces`; single install, cross-package scripts.
 - **Vite** (app + examples); **esbuild** (library `build:esm`-style). Root scripts delegate via `yarn --cwd ./excalidraw-app`, `packages/*`.
 - **Vitest + jsdom** — Root `devDependencies`; `vitest.config` in `packages/excalidraw/tests`.
