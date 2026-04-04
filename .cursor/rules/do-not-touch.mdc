@@ -1,0 +1,47 @@
+---
+description: Critical files and directories that must NOT be modified without explicit authorization — breaking these can cause widespread failures
+globs: ["packages/excalidraw/renderer/**", "packages/excalidraw/components/App.tsx", "packages/element/src/store.ts", "packages/element/src/binding.ts", "packages/element/src/fractionalIndex.ts", "packages/excalidraw/history.ts", "packages/excalidraw/data/restore.ts", "packages/excalidraw/locales/**"]
+---
+
+# Do-Not-Touch Files for Excalidraw
+
+## Critical Rendering Files
+
+These files are the backbone of the rendering pipeline. Changes here affect every visual element:
+
+- `packages/excalidraw/renderer/interactiveScene.ts` (57KB) — interactive canvas rendering
+- `packages/excalidraw/renderer/staticScene.ts` (13KB) — static/export rendering
+- `packages/excalidraw/renderer/staticSvgScene.ts` (25KB) — SVG export rendering
+- `packages/element/src/renderElement.ts` (35KB) — element-to-canvas rendering
+
+## Core State Files
+
+- `packages/excalidraw/components/App.tsx` (407KB) — main component, handles ALL events. Changes here have maximum blast radius.
+- `packages/element/src/store.ts` (29KB) — element store with delta tracking for collaboration
+- `packages/excalidraw/history.ts` — undo/redo system
+
+## Data Integrity
+
+- `packages/excalidraw/data/restore.ts` (31KB) — data migration and import. Breaking this corrupts saved files.
+- `packages/element/src/fractionalIndex.ts` — fractional indexing for z-order. Breaking this corrupts multiplayer element ordering.
+- `packages/element/src/binding.ts` (84KB) — arrow binding system. Extremely complex logic.
+
+## Configuration & Build
+
+- `yarn.lock` — never edit manually
+- `tsconfig.json` — TypeScript configuration
+- `.eslintrc.json` — linting rules
+- `vitest.config.mts` — test configuration
+- `package.json` (root) — workspace configuration
+- `.husky/` — git hooks
+
+## Locales
+
+- `packages/excalidraw/locales/*.json` (61 files) — translations. Only modify `en.json` to add keys; other locales are managed via Crowdin.
+
+## How to verify
+
+1. Before modifying any file listed above, run `yarn test:all` to establish a baseline
+2. After changes, run `yarn test:all` again and compare — any new failures indicate breakage
+3. For rendering files, visually compare canvas output before and after changes
+4. For data files (restore.ts, store.ts), test import/export with existing `.excalidraw` files

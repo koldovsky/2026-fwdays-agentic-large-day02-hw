@@ -1,0 +1,47 @@
+---
+description: Excalidraw coding conventions — TypeScript strict mode, naming, imports, and formatting standards
+globs: ["packages/excalidraw/**/*.ts", "packages/excalidraw/**/*.tsx", "packages/element/**/*.ts", "packages/common/**/*.ts", "excalidraw-app/**/*.ts", "excalidraw-app/**/*.tsx"]
+---
+
+# Coding Conventions for Excalidraw
+
+## TypeScript
+
+- Strict mode is enforced — no implicit `any`, no `@ts-ignore` without justification
+- Use explicit return types on exported functions
+- Prefer `interface` over `type` for object shapes unless union types are needed
+- Use `const` assertions and `as const` for literal types
+
+## Naming
+
+- Files: `camelCase.ts` for modules, `PascalCase.tsx` for React components
+- Variables/functions: `camelCase`
+- Types/interfaces: `PascalCase`
+- Constants: `UPPER_SNAKE_CASE` (defined in `packages/common/src/constants.ts`)
+- Action names: `action` prefix (e.g., `actionSelectAll`, `actionChangeStrokeColor`)
+
+## Imports
+
+- Use package-scoped imports between packages (e.g., `from "@excalidraw/element"`, `from "@excalidraw/common"`)
+- Use relative imports within the same package (e.g., `from "../utils"`)
+- Group imports: React first, then external libraries, then `@excalidraw/*` packages, then relative imports
+- No circular imports between packages — follow the dependency hierarchy
+
+## i18n
+
+- All user-facing strings MUST use translation keys via `t("key.name")`
+- Add new keys to `packages/excalidraw/locales/en.json`
+- Never hardcode user-visible text in components
+
+## Code Quality
+
+- Run `yarn fix` before committing to auto-format with Prettier and fix ESLint issues
+- Husky pre-commit hooks enforce linting — do not skip with `--no-verify`
+- Prefer functional components with hooks over class components
+
+## How to verify
+
+1. Run `yarn test:typecheck` — should pass with no errors
+2. Run `yarn test:code` — ESLint should pass
+3. Run `yarn test:other` — Prettier formatting should pass
+4. Search for hardcoded strings in components: `grep -rn "\"[A-Z][a-z]" packages/excalidraw/components/ --include="*.tsx"` — check that UI strings use `t()`

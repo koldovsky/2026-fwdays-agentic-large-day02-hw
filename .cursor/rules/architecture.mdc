@@ -1,0 +1,43 @@
+---
+description: Excalidraw architecture rules — enforces correct patterns for state changes, action system, and component structure
+globs: ["packages/**/*.ts", "packages/**/*.tsx", "excalidraw-app/**/*.ts", "excalidraw-app/**/*.tsx"]
+---
+
+# Architecture Rules for Excalidraw
+
+## Action System
+
+All user-initiated state changes MUST go through the Action System.
+
+- Define actions in `packages/excalidraw/actions/` implementing the `Action` interface
+- Register actions in `packages/excalidraw/actions/index.ts`
+- Dispatch actions via `ActionManager` — never modify `appState` or elements directly from components
+- Each action's `perform()` must return `ActionResult` (defined in `actions/types.ts`): an object with optional `elements?`, `appState?`, `files?`, a required `captureUpdate` field (controls history recording via `CaptureUpdateAction` from `@excalidraw/element`), and optional `replaceFiles?`. Returning `false` cancels the action.
+
+## State Management
+
+- Use Jotai atoms for reactive state (`editor-jotai.ts`)
+- Never mutate elements in place — use `newElementWith()` to create updated copies
+- AppState defaults are defined in `packages/excalidraw/appState.ts` — extend there, not inline
+
+## Component Structure
+
+- UI components live in `packages/excalidraw/components/`
+- Canvas rendering lives in `packages/excalidraw/renderer/`
+- Do NOT mix rendering logic with React components — keep canvas operations in renderer files
+
+## Monorepo Package Boundaries
+
+- `packages/common` — shared constants and utilities only, no React imports
+- `packages/math` — pure math functions, no side effects, no DOM dependencies
+- `packages/element` — element operations, may import from `common` and `math` only
+- `packages/excalidraw` — may import from all packages
+- `packages/utils` — public export API, may import from all packages
+- `excalidraw-app` — consumes packages, never imported by them
+
+## How to verify
+
+1. Search for direct `appState` mutations outside of action `perform()` — should find none
+2. Check that new actions are registered in `actions/index.ts`
+3. Verify `packages/common` and `packages/math` have no React imports: `grep -r "from 'react'" packages/common/src/ packages/math/src/`
+4. Ensure element mutations use `newElementWith()`: `grep -rn "element\.\w\+ =" packages/element/src/` should not show direct property assignment on elements
