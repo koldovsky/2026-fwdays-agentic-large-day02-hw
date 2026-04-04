@@ -1,0 +1,49 @@
+---
+description: Testing rules for Excalidraw — test framework, patterns, and requirements for new code
+globs: ["**/*.test.ts", "**/*.test.tsx", "**/__tests__/**"]
+---
+
+# Testing Rules for Excalidraw
+
+## Framework
+
+- Use **Vitest** for all tests — not Jest, not Mocha
+- Import test utilities from `vitest`: `describe`, `it`, `expect`, `vi`
+- Use `@testing-library/react` for component interaction tests
+- Canvas operations are mocked via `vitest-canvas-mock`
+
+## Test Structure
+
+- Place tests in `__tests__/` directories alongside source code, or as `*.test.ts` / `*.test.tsx` files
+- Name test files to match the module they test (e.g., `actionAlign.test.tsx` for `actionAlign.tsx`)
+- Use descriptive test names: `it("should align elements to the left edge of the selection")`
+
+## Test Patterns
+
+- Test actions by calling `actionManager.executeAction()` and asserting the returned state
+- Test element operations by creating elements via `newElement*()` factories, not raw objects
+- Use `createTestHook()` or render the Excalidraw component for integration tests
+- Mock external dependencies (fetch, clipboard API) using `vi.mock()` or `vi.spyOn()`
+
+## Requirements
+
+- New actions SHOULD have corresponding tests
+- Bug fixes SHOULD include a regression test
+- Do not test internal implementation details — test observable behavior
+- Keep tests independent — no shared mutable state between test cases
+
+## Running Tests
+
+```bash
+yarn test:app                    # Run all tests
+yarn test:app --watch            # Watch mode
+yarn test:app -- --run path/to/test.test.tsx  # Single file
+yarn test:coverage               # With coverage report
+```
+
+## How to verify
+
+1. Run `yarn test:app` — all tests should pass
+2. Check test coverage: `yarn test:coverage` — look for uncovered areas in modified files
+3. Verify new actions have tests: compare `ls packages/excalidraw/actions/action*.ts*` with `ls packages/excalidraw/actions/__tests__/`
+4. Ensure test files import from `vitest`, not `jest`: `grep -rn "from 'jest'" packages/ --include="*.test.*"` should return nothing

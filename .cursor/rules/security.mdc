@@ -1,0 +1,40 @@
+---
+description: Security rules for Excalidraw — XSS prevention, URL sanitization, and content security for canvas and embeddables
+globs: ["packages/**/*.ts", "packages/**/*.tsx"]
+---
+
+# Security Rules for Excalidraw
+
+## XSS Prevention in SVG Export
+
+SVG export (`renderer/staticSvgScene.ts`) must sanitize all user-provided content:
+
+- Never insert raw element text into SVG without escaping HTML entities
+- Sanitize `href` attributes in SVG `<a>` tags using `@braintree/sanitize-url`
+- Do not include `<script>` tags or event handlers in exported SVG
+- Image sources in SVG must use data URIs or sanitized HTTPS URLs
+
+## URL Sanitization
+
+- All user-provided URLs (hyperlinks, embeddable sources) MUST be sanitized via `sanitizeUrl()` from `@braintree/sanitize-url`
+- Reject `javascript:`, `data:text/html`, and `vbscript:` protocols
+- Embeddable iframes use an allowlist of permitted domains — do not bypass it
+
+## Clipboard Security
+
+- When parsing clipboard HTML content, sanitize before creating elements
+- Do not execute any scripts or event handlers from pasted content
+- Validate image data from clipboard before processing
+
+## Content Security
+
+- Never use `eval()`, `new Function()`, or `innerHTML` with user data
+- Use Content Security Policy compatible patterns
+- Avoid `dangerouslySetInnerHTML` — if unavoidable, sanitize content first
+
+## How to verify
+
+1. Search for unsanitized URL usage: `grep -rn "href\|src\|url" packages/excalidraw/renderer/staticSvgScene.ts` — verify sanitization is applied
+2. Check that `sanitizeUrl` is imported where URLs are handled: `grep -rn "sanitizeUrl" packages/`
+3. Search for dangerous patterns: `grep -rn "eval\|innerHTML\|dangerouslySetInnerHTML" packages/` — should be minimal or properly guarded
+4. Verify embeddable allowlist exists: `grep -rn "allowList\|ALLOWED" packages/excalidraw/` related to embeddable domains

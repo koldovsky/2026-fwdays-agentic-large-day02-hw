@@ -1,0 +1,49 @@
+---
+description: Rules specific to the element system — creating, modifying, and rendering Excalidraw elements
+globs: ["packages/element/src/**/*.ts", "packages/element/src/**/*.tsx"]
+---
+
+# Element System Rules for Excalidraw
+
+## Element Creation
+
+- Always use factory functions from `newElement.ts` to create elements (e.g., `newRectangleElement()`, `newTextElement()`, `newArrowElement()`)
+- Never construct element objects manually with raw `{ type: "rectangle", ... }` — factories handle ID generation, seed, version, and default values
+- Each element gets a unique `id` via `nanoid()` and a random `seed` for Rough.js rendering consistency
+
+## Element Mutation
+
+- Elements are **immutable** — never assign to `element.x`, `element.width`, etc.
+- Use `newElementWith(element, { x: newX })` from `packages/element/src/mutateElement.ts` for updates
+- For batch updates, use `Scene.replaceAllElements()` or return updated elements from action `perform()`
+
+## Element Types
+
+The 13 element types are defined in `packages/element/src/types.ts`:
+
+- **Container shapes**: `rectangle`, `diamond`, `ellipse`
+- **Linear elements**: `line`, `arrow`, `freedraw`
+- **Content elements**: `text`, `image`
+- **Structural elements**: `frame`, `magicframe`
+- **Embedded elements**: `embeddable`, `iframe`
+- **Transient**: `selection` (not persisted)
+
+## Bound Elements
+
+- Text binds to containers via `boundElements` array on the container and `containerId` on the text
+- Arrows bind to shapes via `startBinding` and `endBinding` properties
+- When moving a container, bound text must move with it
+- When deleting a container, bound text must be unbound or deleted
+
+## Fractional Indexing
+
+- Element z-order uses fractional indices (`element.index`), not array position
+- Use `generateKeyBetween()` from `fractional-indexing` to create indices between existing elements
+- Never manually assign integer indices
+
+## How to verify
+
+1. Search for direct element property mutation: `grep -rn "element\.\(x\|y\|width\|height\) =" packages/element/src/` — should use `newElementWith()` instead
+2. Check element creation uses factories: `grep -rn "type: \"rectangle\"\|type: \"text\"" packages/element/src/` — raw construction outside factories is a violation
+3. Verify bound element handling: search for `boundElements` and `containerId` to confirm bidirectional updates
+4. Run element-related tests: `yarn test:app -- --run packages/element/`
