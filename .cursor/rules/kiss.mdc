@@ -1,0 +1,30 @@
+---
+description: Prefer the simplest solution that works — avoid unnecessary complexity
+alwaysApply: true
+---
+
+# KISS (Keep It Simple, Stupid)
+
+Default to the **smallest, clearest change** that satisfies the request. Complexity is a cost; only add it when the problem truly requires it.
+
+## Prefer
+
+- **Direct fixes** over new frameworks, layers, or indirection
+- **Existing patterns** in the repo (naming, file layout, APIs) over novel abstractions
+- **One obvious code path** over many branches and configuration hooks
+- **Plain, readable code** that a teammate can follow without a map
+
+## Avoid
+
+- Abstractions “for reuse” or “for the future” without a **concrete, current** need
+- Extra dependencies, wrappers, or services when the standard library or existing utilities suffice
+- Large refactors bundled with a small feature or bugfix
+- Cleverness that saves a few lines but hurts clarity
+
+## Before adding complexity, ask
+
+1. Can this be solved with **fewer files, types, or concepts**?
+2. Would a **junior maintainer** understand this in one read?
+3. If I remove the new layer, does the solution still work?
+
+When in doubt, choose boring, obvious code over elegant but heavy designs.
