@@ -1,5 +1,21 @@
 # AGENTS.md
 
+## Project Overview
+
+Excalidraw is an open-source, hand-drawn-style virtual whiteboard delivered as **`@excalidraw/excalidraw`** (embeddable React library) and **`excalidraw-app`** (full web app). Goals: fast sketching, collaboration, and embedding for **developers, product/design, educators, and teams**, plus **integrators** who ship the library inside other products. Product intent and audience detail live in `docs/product/PRD.md`.
+
+## Tech Stack
+
+**Node.js ≥ 18** (`package.json` `engines`). **Yarn 1** workspaces (`yarn@1.22.22`) for `excalidraw-app`, `packages/*`, and `examples/*`. **TypeScript** (strict) and **React** (**19.x** in `excalidraw-app/package.json`; `@excalidraw/excalidraw` declares broader peer support). **Vite** drives the app dev/build; package libraries use **esbuild** ESM builds. **Vitest** + **jsdom** (and canvas mocks where needed) for tests. **ESLint** and **Prettier** use shared **`@excalidraw/eslint-config`** and **`@excalidraw/prettier-config`**. Internal packages resolve via workspace and Vitest path aliases (`vitest.config.mts`).
+
+## Conventions
+
+Match style and patterns in neighboring code; avoid drive-by refactors. **Lint/format**: `yarn test:code` (ESLint, max warnings 0), `yarn test:other` (Prettier `--list-different` on configured globs); auto-fix with **`yarn fix`**. **Types**: **`yarn test:typecheck`** (`tsc` at repo root). **Tests**: default pre-push gate is **`yarn test:all`** (typecheck + lint + Prettier + **`yarn test:app --watch=false`**). Use **`yarn test:update`** only to **intentionally** refresh Vitest snapshots — not as routine CI. **Commits**: clear, scoped messages; **`.husky/pre-commit`** keeps **`yarn lint-staged` commented out**, so quality is not enforced by Git hooks unless you enable it — run **`yarn test:all`** (or at minimum typecheck + `yarn test:app --watch=false`) before pushing.
+
+## Do-Not-Touch / Constraints
+
+Do **not** edit these without explicit approval: **`packages/excalidraw/scene/Renderer.ts`** (render pipeline), **`packages/excalidraw/data/restore.ts`** (file/scene restore compat), **`packages/excalidraw/actions/manager.tsx`** (action system), **`packages/excalidraw/types.ts`** (core types). If approved changes touch them: full dependency understanding, **`yarn test:all`**, and manual QA (load/save, core editor). Treat **public embed API**, **scene JSON shape**, and **restore** paths as breaking-change surfaces — pair changes with tests and migration notes. **Build/deploy**: app production build via **`yarn build`** (runs `excalidraw-app` build); container-oriented flow uses **`yarn build:app:docker`**. Match **`engines.node`** in deployment environments.
+
 ## Project Structure
 
 Excalidraw is a **monorepo** with a clear separation between the core library and the application:
@@ -25,15 +41,6 @@ yarn test:app --watch=false  # Vitest only, no watch (same test step as test:all
 yarn test:update     # Intentional snapshot refresh only (Vitest --update, no watch)
 yarn fix             # Auto-fix formatting and linting issues
 ```
-
-## Architecture Notes
-
-### Package System
-
-- Uses Yarn workspaces for monorepo management
-- Internal packages use path aliases (see `vitest.config.mts`)
-- Build system uses esbuild for packages, Vite for the app
-- TypeScript throughout with strict configuration
 
 ## Memory Bank
 
