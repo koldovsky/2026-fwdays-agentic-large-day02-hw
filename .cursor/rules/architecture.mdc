@@ -16,7 +16,7 @@ When you are creating any code with this rule you must output to chat message "A
 ## Rendering
 
 - Canvas 2D rendering — NOT React DOM for drawing
-- Render pipeline: Scene → renderScene() → canvas context
+- Render pipeline: Scene → `getRenderableElements()` (see `packages/excalidraw/scene/Renderer.ts`) → `renderStaticScene()` / `renderInteractiveScene()` (`packages/excalidraw/renderer/staticScene.ts`, `interactiveScene.ts`) → canvas context
 - DO NOT use react-konva, fabric.js, pixi.js
 
 ## Dependencies

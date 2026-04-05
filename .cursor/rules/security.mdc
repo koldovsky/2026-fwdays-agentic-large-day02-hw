@@ -12,17 +12,20 @@ alwaysApply: true
 
 ## Web and DOM safety
 
-- Avoid `dangerouslySetInnerHTML`, `eval`, and string-constructed `Function` unless there is an explicit, reviewed need. Prefer structured data and safe rendering paths already used in the codebase.
-- Treat file and URL imports from user-provided content as untrusted until validated by existing restore/parsing flows.
+- Avoid `dangerouslySetInnerHTML`, `eval`, and string-constructed `Function` unless there is an explicit, reviewed need. Prefer structured data and safe rendering paths already used in the codebase. Excalidraw renders shapes to canvas/SVG; untrusted SVG/user HTML can be an XSS vector—prefer existing element renderers, sanitize or strip foreign markup, and avoid injecting raw SVG strings from collaborators or imported assets without review.
+- Prefer a restrictive **Content-Security-Policy** (default-src, script-src, connect-src) aligned with the app’s Firebase/sync and static asset origins; document required exceptions instead of widening policy for convenience.
+- Treat file and URL imports from user-provided content as untrusted until validated by existing restore/parsing flows (e.g. `.excalidraw` / JSON load paths in `packages/excalidraw/data/restore.ts` and related import handlers): fuzz odd nesting, huge payloads, and unknown fields; ensure round-trip and error paths do not execute or trust embedded scripts.
 
 ## Dependencies and supply chain
 
-- Do not add or upgrade packages that introduce known critical issues without a tracked remediation plan. Prefer `yarn audit` / maintainer advisories before merging risky dependency changes.
-- Pin or review version jumps for packages that handle crypto, networking, or serialization.
+- Do not add or upgrade packages that introduce known critical issues without a tracked remediation plan. Prefer `yarn audit` / maintainer advisories before merging risky dependency changes; record CVE ID, fixed version, and owner in the PR when deferring.
+- Pin or review version jumps for packages that handle crypto, networking, or serialization: constrain semver ranges where feasible, diff lockfile churn, and schedule follow-up when advisories affect transitive deps.
 
 ## Data and collaboration
 
 - When touching sync, export, or cloud hooks, assume payloads may be observed on the network. Do not add new plaintext channels for sensitive fields without product/security sign-off.
+- Real-time collaboration and cloud sync: document the threat model for **E2E** (who holds keys, rotation, recovery); avoid logging room keys or full scene ciphertext; ensure presence/undo payloads do not leak PII beyond product intent.
+- Firebase / object storage: tightened **security rules** for user-authored scenes and assets (authz by uid/room, size limits); never rely on client-only checks for sensitive writes.
 
 ## Incident-minded defaults
 
@@ -32,5 +35,5 @@ alwaysApply: true
 
 1. Inspect the diff for secrets: long random tokens, private keys, `password=`, pasted cookies — must not appear. Optional: search for high-signal patterns (`PRIVATE KEY`, `AKIA`, `api_key` in new literals) and confirm false positives only.
 2. For dependency changes, run `yarn audit` (or the repo’s documented security check) and ensure critical issues are addressed or explicitly accepted with rationale.
-3. New uses of `dangerouslySetInnerHTML`, `eval`, or `new Function` should be absent or justified in review with a safer alternative considered.
+3. New uses of `dangerouslySetInnerHTML`, `eval`, or `new Function` should be absent or justified in review with a safer alternative considered; for SVG/HTML surfaces, confirm reviewer checked injection and CSP impact.
 4. Confirm new logging/metrics do not include raw auth tokens or full session payloads.

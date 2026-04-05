@@ -21,4 +21,4 @@ You are doing a **structured code review** of the current change set (or the fil
 1. Re-read your review: every **blocker** and **major** maps to a specific line/area and a actionable fix or test.
 2. If the change touches tests, sanity-check that `yarn test --watch=false` would be the right next step for the author (you may run it yourself if in agent mode).
 3. If the change touches types or many packages, note `yarn test:typecheck` as the author's verification step.
-4. Confirm you did not recommend modifying `packages/excalidraw/scene/renderer.ts`, `packages/excalidraw/data/restore.ts`, `packages/excalidraw/actions/manager.ts`, or `packages/excalidraw/types.ts` without explicit approval (see `do-not-touch` rule).
+4. Confirm you did not recommend modifying `packages/excalidraw/scene/Renderer.ts`, `packages/excalidraw/data/restore.ts`, `packages/excalidraw/actions/manager.ts`, or `packages/excalidraw/types.ts` without explicit approval (see `do-not-touch` rule).

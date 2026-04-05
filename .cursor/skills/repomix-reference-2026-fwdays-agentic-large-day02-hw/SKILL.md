@@ -30,7 +30,7 @@ Use this skill when you need to:
 
 Check `project-structure.md` for the directory tree:
 
-```
+```text
 src/
   index.ts (42 lines)
   utils/
@@ -41,7 +41,7 @@ src/
 
 Grep in `files.md` for the file path:
 
-```
+```text
 ## File: src/utils/helpers.ts
 ```
 
@@ -49,9 +49,33 @@ Grep in `files.md` for the file path:
 
 Grep in `files.md` for keywords:
 
-```
+```typescript
 function calculateTotal
 ```
+
+## Excalidraw-Specific Workflows
+
+- **Element implementations:** `packages/element/src/` — creation helpers (`newElement`, `new*Element`), type guards (`is*Element`), bindings, arrows, text.
+- **Editor host:** `packages/excalidraw/components/App.tsx` — wires actions, canvases, and renderer.
+- **Canvas renderers:** `packages/excalidraw/renderer/staticScene.ts`, `packages/excalidraw/renderer/interactiveScene.ts`; viewport culling via `packages/excalidraw/scene/Renderer.ts` (`getRenderableElements`).
+- **Useful searches:** `renderElement`, `newElement`, `isLinearElement`, `newTextElement`, `newImageElement`, `actionManager.dispatch`.
+
+### Add a new element type (high level)
+
+1. Extend element type definitions / factories in `packages/element/src/` and any `packages/excalidraw` registration.
+2. Add rendering branch in renderer code (static + interactive paths) and hit-testing if needed.
+3. Expose UI/actions in `packages/excalidraw/actions/` and surfaces in `components/`.
+4. Add Vitest coverage under `packages/excalidraw/tests/` or colocated `*.test.tsx`.
+
+### Trace canvas rendering
+
+1. From `App.tsx`, find `StaticCanvas` / `InteractiveCanvas` and their `renderStaticScene` / `renderInteractiveScene` calls.
+2. Follow `scene/Renderer.ts` for which elements are visible in the viewport.
+3. Step into `renderer/staticScene.ts` and `renderer/interactiveScene.ts` for draw order and interaction overlays.
+
+## Regenerating this skill (Repomix)
+
+Reference skills are produced with Repomix (e.g. `npx repomix --skill-generate` per `PULL_REQUEST_TEMPLATE.md`). After regeneration, **post-check** `references/summary.md`: it must start with a top-level `# Summary` title on line 1 and end with a trailing newline. Upstream templates may emit a preamble before the H1 — normalize by moving `# Summary` to the top if needed.
 
 ## Common Use Cases
 

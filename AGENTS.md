@@ -24,15 +24,14 @@ Excalidraw is a **monorepo** with a clear separation between the core library an
 
 ## Key Commands
 
-<CodeBlockWrapper>
-
 ```bash
+yarn build           # Production build (Vite app; run after package/API changes)
+yarn test            # Unit tests (Vitest, monorepo root)
+yarn start           # Dev server (excalidraw-app)
 yarn test:typecheck  # TypeScript type checking
 yarn test:update     # Run all tests (with snapshot updates)
 yarn fix             # Auto-fix formatting and linting issues
 ```
-
-</CodeBlockWrapper>
 
 Typical workflow: run `yarn test:update` before committing; use `yarn test:typecheck` when touching types.
 
@@ -55,7 +54,7 @@ More detail in `.cursor/rules/architecture.mdc` and `docs/memory/` (MemoryBank) 
 
 Do **not** modify these without explicit approval, full dependency understanding, full test run, and (for `restore.ts`) manual import/export QA:
 
-- `packages/excalidraw/scene/renderer.ts` — render pipeline
+- `packages/excalidraw/scene/Renderer.ts` — render pipeline
 - `packages/excalidraw/data/restore.ts` — file format compatibility
 - `packages/excalidraw/actions/manager.ts` — action system
 - `packages/excalidraw/types.ts` — core types

@@ -18,8 +18,11 @@ Triggered by: "update memory bank", "sync docs",
 
 ## Steps
 
-1. Run `git diff --stat HEAD~5` to identify recent changes
-2. Read relevant Memory Bank files in `docs/memory/`
+1. **List changed paths** using a base that matches your workflow (do not assume `HEAD~5`):
+   - On a feature branch: `git merge-base main HEAD` (or `origin/main`, etc.) then `git diff --name-only $(git merge-base main HEAD)...HEAD`
+   - For WIP edits: `git status` then `git diff --name-only` and `git diff --cached --name-only` for staged files
+   - Optional: `git diff --stat <base>...HEAD` once `<base>` is chosen
+2. Read the Memory Bank files in `docs/memory/` that correspond to those paths and topics (`activeContext.md` first).
 3. For each changed area, update the matching file:
    - New feature → `progress.md` + `activeContext.md`
    - Architecture change → `systemPatterns.md` + `decisionLog.md`

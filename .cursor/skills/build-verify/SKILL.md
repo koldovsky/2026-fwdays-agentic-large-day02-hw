@@ -16,14 +16,19 @@ Triggered by: "build", "verify", "check compilation".
 
 ## Steps
 
-1. Run `yarn build` in the project root
-2. If build succeeds → report success, list changed files
-3. If build fails:
-   a. Read error output — identify file, line, error type
-   b. Open the file at the error line
-   c. Fix the issue (type error, missing import, syntax)
-   d. Re-run `yarn build`
-   e. Repeat until build passes (max 3 attempts)
+1. **Triage (Excalidraw monorepo)** before fixing blindly:
+   - **Boundaries:** Confirm edits stay in the right workspace (`packages/*`, `excalidraw-app/`) and respect existing import boundaries (editor core vs app shell).
+   - **TypeScript:** Watch for strict-TS issues common here: missing generics on hooks/helpers, implicit `any`, DOM/lib types vs jsdom, and broken re-exports across packages.
+   - **i18n:** If you touched user-visible strings, check `packages/excalidraw/locales/en.json` (valid JSON, keys added where needed); run or review `yarn locales-coverage` / locale scripts if your change expects new keys and CI enforces coverage.
+   - **Tests:** For `packages/excalidraw` changes, run targeted tests (`yarn test --watch=false path/to/Component.test.tsx`) when the failure is behavioral; full `yarn test --watch=false` before merge when shared render/state paths change.
+2. Run `yarn build` in the project root — primary signal is **Vite app build**; package failures often surface as `packages/excalidraw` or `esbuild` output in the same log.
+3. If build succeeds → report success, list changed files.
+4. If build fails:
+   a. Read error output — note file, line, and rule (`tsc`, Vite, ESLint from `vite-plugin-checker` if enabled).
+   b. Cross-check **Problems** / `tsserver` in the IDE and ESLint on the reported path.
+   c. Open the file at the error line; fix the issue (types, imports, syntax, missing exports).
+   d. Re-run `yarn build`.
+   e. Repeat until the build passes (**cap at 3 attempts**); if still failing, stop and report with the last full log and suspected root cause.
 
 ## Outputs
 
