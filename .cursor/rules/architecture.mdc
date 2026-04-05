@@ -10,7 +10,9 @@ When you are creating any code with this rule you must output to chat message "A
 ## State Management
 
 - Custom state via actionManager — NOT Redux/Zustand/MobX
-- State updates: actionManager.dispatch() ONLY
+- State updates: `actionManager.executeAction(action, source, value)` ONLY
+  - Additional public helpers: `actionManager.handleKeyDown(event)` (keyboard dispatch), `actionManager.renderAction(name, data)` (panel component rendering)
+  - There is **no** `actionManager.dispatch()` method — do not invent it
 - State type: AppState (packages/excalidraw/types.ts)
 
 ## Rendering

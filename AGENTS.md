@@ -56,7 +56,7 @@ Do **not** modify these without explicit approval, full dependency understanding
 
 - `packages/excalidraw/scene/Renderer.ts` — render pipeline
 - `packages/excalidraw/data/restore.ts` — file format compatibility
-- `packages/excalidraw/actions/manager.ts` — action system
+- `packages/excalidraw/actions/manager.tsx` — action system
 - `packages/excalidraw/types.ts` — core types
 
 See `.cursor/rules/do-not-touch.mdc` for verification steps.
