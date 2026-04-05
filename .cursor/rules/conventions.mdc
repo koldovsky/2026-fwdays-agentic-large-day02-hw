@@ -1,0 +1,32 @@
+---
+description: "Code conventions for Excalidraw components and utilities"
+globs: packages/**/*.ts,packages/**/*.tsx
+alwaysApply: false
+---
+
+# Code Conventions
+
+## Components
+
+- Functional components + hooks ONLY (no class components)
+- Props type: `{ComponentName}Props` (declare with `type`, e.g. `type FooProps = { ... }`)
+- Named exports only (no default exports)
+- Colocated tests: `ComponentName.test.tsx`
+
+## TypeScript
+
+- Strict mode — no `any`, no `@ts-ignore`
+- Prefer `type` aliases for object shapes and unions; use `interface` only when you need declaration merging or a clearly `extends`-first API surface exported for extension
+- Import types: `import type { X } from "..."`
+
+## Files
+
+- kebab-case for files: `element-utils.ts`
+- PascalCase for components: `LayerUI.tsx`
+
+## How to verify
+
+1. Run `yarn test:typecheck` — no new type errors from the change.
+2. Run `yarn fix` (or project-standard lint/format) on touched files — no unintended style violations remain.
+3. New React components use **functional** components and **named** exports; grep new files for `export default` in shared package UI — should be absent for newly added components per this rule (legacy files may predate the rule).
+4. New tests use `*.test.ts` / `*.test.tsx` and Vitest (`vi`), not Jest — see also `testing.mdc`.
