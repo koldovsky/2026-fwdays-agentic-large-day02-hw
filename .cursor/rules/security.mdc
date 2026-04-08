@@ -1,0 +1,28 @@
+---
+description: "Security-critical changes: crypto, auth, storage, URL/token handling"
+globs: "packages/**/*.ts"
+alwaysApply: false
+---
+
+# Security Guardrails
+
+## Context
+
+This codebase handles encrypted collaboration data, tokenized URLs, and remote storage flows.
+A small mistake in these areas can leak data, weaken encryption, or introduce injection vulnerabilities.
+
+## Rule
+
+- Treat all external input as untrusted (URL params/hash, postMessage payloads, Firebase data, file metadata) and validate/normalize before use.
+- Preserve end-to-end encryption guarantees: do not log, persist, or expose plaintext encryption keys, room keys, JWTs, or auth state in telemetry/debug output.
+- Keep security-sensitive behavior centralized in existing modules (for example encryption/data and Firebase flows) instead of duplicating custom crypto/auth logic.
+- When handling links or tokens, use existing sanitization/parsing helpers and maintain allowlist-style checks for domains/protocols.
+- NEVER disable or bypass sanitization checks, token validation, or encryption steps for convenience.
+- DO NOT introduce new secrets in source code, tests, snapshots, or docs; use environment variables and typed env access.
+- AVOID weakening access control assumptions in collab/share flows (room IDs, key exchange, file fetch/upload boundaries) without explicit security review.
+
+## How to verify
+
+1. Run targeted tests for changed security-sensitive modules (URL parsing/sanitization, collab/firebase, encryption-adjacent logic).
+2. Confirm no sensitive values are logged or embedded in code/artifacts and that existing sanitization/encryption paths are still used.
+3. Run project checks (`yarn test:typecheck` and relevant tests) and inspect diffs for accidental secret/token/key exposure.

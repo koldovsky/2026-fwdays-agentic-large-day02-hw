@@ -1,0 +1,28 @@
+---
+description: "Math module changes (geometry, points, angles)"
+globs: "packages/math/**/*.ts"
+alwaysApply: false
+---
+
+# Math Module Safety
+
+## Context
+
+`packages/math` provides core geometry helpers used across the project.
+Mistakes here can cause rendering regressions and precision bugs.
+
+## Rule
+
+- Keep math functions pure and deterministic.
+- Reuse exported geometry types from `packages/math/src/types.ts`.
+- Preserve unit semantics and do not mix degrees and radians in one calculation path.
+- Prefer tuple based point flows already used in this module.
+- NEVER change exported behavior silently; update tests when behavior changes.
+- DO NOT introduce random epsilon values; centralize and justify tolerance choices.
+- AVOID unnecessary allocations in hot numeric paths.
+
+## How to verify
+
+1. Run math package tests and verify edge cases still pass.
+2. Typecheck and confirm changed APIs still use shared math types.
+3. Spot-check formulas with known inputs and boundary values.
